@@ -90,7 +90,7 @@ function isPlausibleSecretValue(v, maxLen = 600) {
   if (!v || v.length < 8) return false;
   if (v.length > maxLen) return false;
   if (PLACEHOLDER_RE.test(v.trim())) return false;
-  if (/^CLOAK_REF_/.test(v)) return false;
+  if (/^CLOAK_REF_/.test(v) || isReference(v)) return false;
   if (/^https?:\/\//i.test(v) && !/\/\/[^/:@]+:[^/@]+@/.test(v)) return false; // plain URL, not user:pass@
   const chars = new Set(v);
   if (chars.size <= 2) return false;

@@ -15,7 +15,7 @@ function createShieldSeeds({
       if (demo) return sendJson(res, 404, { error: 'not_found' });
       if (scope !== 'shield') {
         logger.security('enc-seed-denied', { scope });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'Only the Cloak Shield may seed the encrypted-store key.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'Only the CredLoop Shield may seed the encrypted-store key.' });
       }
       const rb = await readBody(req, JSON_BODY_LIMIT);
       if (!rb.ok) return sendJson(res, 413, { error: 'body_too_large' });

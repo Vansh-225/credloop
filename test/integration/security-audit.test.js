@@ -919,7 +919,7 @@ test('browser E2E: the composer page loads and the tab click switches the visibl
         expectedPage: location.href === ${JSON.stringify(svc.baseUrl + '/')},
         complete: document.readyState === 'complete',
         home: !!document.getElementById('tab-home'),
-        composer: document.title === 'Cloak Composer'
+        composer: document.title === 'CredLoop'
       })`);
       if (state.expectedPage && state.complete && state.home) break;
       await sleep(100);
@@ -933,7 +933,7 @@ test('browser E2E: the composer page loads and the tab click switches the visibl
       vaultTab: !!document.getElementById('tab-btn-vault'),
       homeVisible: !document.getElementById('tab-home').classList.contains('hidden')
     })`);
-    assert.equal(shell.title, 'Cloak Composer', 'the browser rendered the real document');
+    assert.equal(shell.title, 'CredLoop', 'the browser rendered the real document');
     assert.ok(shell.composer && shell.shield && shell.vaultTab, 'the real DOM carries the core controls');
     assert.ok(shell.homeVisible, 'Home is the visible pane on load');
 

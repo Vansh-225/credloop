@@ -65,7 +65,7 @@ function redactDeep(value, depth = 0, strings) {
   if (depth > MAX_REDACT_DEPTH) return '[depth-limit]';
   if (typeof value === 'string') {
     if (strings?.has(value)) return strings.get(value);
-    const masked = maskKeyShapes(value.replace(/CLOAK_REF_[A-Z0-9_]+/gi, '[reference]')
+    const masked = maskKeyShapes(value.replace(/(?:CLOAK_REF_|CREDLOOP-)[A-Z0-9_]+/gi, '[reference]')
       .replace(/(https?:\/\/[^\s?#]+)[?#][^\s]*/gi, '$1'));
     if (strings && strings.size < 1024 && value.length <= 512) strings.set(value, masked);
     return masked;

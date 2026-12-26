@@ -82,7 +82,7 @@ const createComposerVaultCredentials = ({
     } else if (entry.verdict === 'working') {
       span.className = 'conn working';
       span.textContent = entry.ms ? `tested · ${entry.ms}ms` : 'tested';
-      span.title = 'Cloak probe passed. This does not verify a request sent by the app.';
+      span.title = 'CredLoop probe passed. This does not verify a request sent by the app.';
     } else if (entry.verdict === 'auth-rejected') {
       span.className = 'conn rejected';
       span.textContent = 'tested — auth rejected';
@@ -156,7 +156,7 @@ const createComposerVaultCredentials = ({
       }
       toast(body.verdict === 'working' ? 'This key works end to end.' : (body.hint || `Diagnosis: ${body.verdict}.`), body.verdict === 'working' ? 'ok' : 'warn', body.historyEventId ? { actionLabel: 'History → details', actionFn: () => void openHistoryReceipt(body.historyEventId) } : undefined);
     } catch {
-      state.conn.set(id, { error: 'Connection test failed — the Cloak service is unreachable.' });
+      state.conn.set(id, { error: 'Connection test failed — the CredLoop service is unreachable.' });
       toast('Connection test could not run.', 'err');
     } finally {
       state.connTesting.delete(id);
@@ -201,7 +201,7 @@ const createComposerVaultCredentials = ({
     const updateNote = () => {
       note.textContent = (group.checked ? 'All listed connections will change.' : row.providerSlot
         ? 'Only ' + (app?.name || 'this app') + ' will change.' : 'This changes the unassigned Vault key.') +
-        ' Cloak tests the new key with the provider before saving. Roll back in Settings within 10 minutes in this tab.';
+        ' CredLoop tests the new key with the provider before saving. Roll back in Settings within 10 minutes in this tab.';
     };
     group.addEventListener('change', updateNote);
     updateNote();
@@ -243,7 +243,7 @@ const createComposerVaultCredentials = ({
         const reason = body?.error === 'key-already-in-vault' ? 'This key is already in Vault.' : body?.detail || body?.error || status;
         panelError(wrap, `Rotate failed. ${reason}`, 'Rotate failed. The old key is still in place.');
       } catch {
-        panelError(wrap, 'Cloak could not confirm the result. Rescan to check the current key.');
+        panelError(wrap, 'CredLoop could not confirm the result. Rescan to check the current key.');
       } finally {
         group.disabled = false;
         if (editor.phase !== 'closed') { editor.phase = 'editing'; ok.disabled = false; }
@@ -276,7 +276,7 @@ const createComposerVaultCredentials = ({
     try {
       res = await api(`/admin/credentials/${id}`, { method: 'DELETE', headers: authHeaders() });
     } catch {
-      toast('Delete failed — the Cloak service is unreachable. The credential is untouched.', 'err');
+      toast('Delete failed — the CredLoop service is unreachable. The credential is untouched.', 'err');
       return;
     }
     if (res.ok) {
@@ -332,7 +332,7 @@ const createComposerVaultCredentials = ({
         if (status === 403) { panelError(wrap, showNeedsAdminHint('pair this key'), null); return; }
         panelError(wrap, `Pairing failed (${body?.error || status}). ${body?.hint || ''}`, 'Pairing failed. Check the vendor URL.');
       } catch {
-        panelError(wrap, 'Pairing failed — the Cloak service is unreachable.');
+        panelError(wrap, 'Pairing failed — the CredLoop service is unreachable.');
       } finally {
         if (editor.phase !== 'closed') { editor.phase = 'editing'; ok.disabled = false; }
       }
@@ -421,7 +421,7 @@ const createComposerVaultCredentials = ({
         toast(`Model discovery ${ui.on ? 'disabled' : 'enabled'} for this key.`, 'ok');
         if (!refreshed) showError('Changed on the service, but the state read back failed — reopen this panel to confirm.', 'Model discovery changed. Reopen the panel to confirm.');
       } catch {
-        showError('Discovery update failed — the Cloak service is unreachable.');
+        showError('Discovery update failed — the CredLoop service is unreachable.');
       } finally {
         if (editor.phase !== 'closed') {
           editor.phase = 'editing';

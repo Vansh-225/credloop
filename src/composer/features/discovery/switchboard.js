@@ -623,7 +623,7 @@ const createComposerSwitchboard = ({
         status.className = 'deck-status';
         // Keep cleanup restricted to wiped or missing apps.
         const reload = mkBtn('reload', 'btn-oled deck-reload', () => acReloadApp(deck.id),
-          'Clean up Cloak\u2019s leftover state for ' + deck.name);
+          'Clean up CredLoop\u2019s leftover state for ' + deck.name);
         reload.style.visibility = deck.wiped ? 'visible' : 'hidden';
         status.append(reload);
         if (state.acReloadNote && state.acReloadNote.id === deck.id) {
@@ -640,7 +640,7 @@ const createComposerSwitchboard = ({
           next.className = 'deck-next';
           next.textContent = app.needsApproval ? 'Review the folder to check this app.'
             : app.accountOnly ? 'This app uses account sign-in.'
-            : facts.paused ? 'Reconnect to resume routing through Cloak.'
+            : facts.paused ? 'Reconnect to resume routing through CredLoop.'
             : facts.exposed ? facts.exposed + (facts.exposed === 1 ? ' key needs protection.' : ' keys need protection.')
             : app.serviceKeys?.some(k => !k.readOnly) ? 'Review active service keys in Vault.'
             : real.length ? 'Review individual connections in Vault.'

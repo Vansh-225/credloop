@@ -145,7 +145,7 @@ test('Cloak Keys reports a no-reference swap classification without caching or c
   await h.cloak();
   assert.equal(h.copied.length, 0);
   assert.equal(h.state.storedSecrets.length, 0);
-  assert.match(h.statuses.at(-1)[1], /public|no Cloak reference/i);
+  assert.match(h.statuses.at(-1)[1], /public|no CredLoop reference/i);
 });
 
 test('Cloak Keys empty input never revives the last vaulted credential', async () => {
@@ -271,7 +271,7 @@ test('Cloak only copies a safe multi-app handoff and never writes configs', asyn
   assert.equal(h.copied.length, 2, 'a previously saved current key can be copied again: ' + JSON.stringify(h.statuses));
   assert.match(h.copied[0], /Provider name: River AI\nProvider ID: example/);
   assert.match(h.copied[0], /Proxy URL: http:\/\/127\.0\.0\.1:8787\/proxy\/v1/);
-  assert.match(h.copied[0], /Configure the listed apps through the Cloak MCP tools/i);
+  assert.match(h.copied[0], /Configure the listed apps through the CredLoop MCP tools/i);
   assert.match(h.copied[0], /Do not request, reveal, log, or write the real API key/);
   assert.ok(!h.copied[0].includes('synthetic_complete_key_123456'));
   assert.match(h.statuses.at(-1)[1], /copied/i);
@@ -1330,7 +1330,7 @@ test('endpoint capabilities, technical states, and catalogue fix eligibility are
   assert.deepEqual(acEndpointChips({ tier: 'uncloak', state: 'no-key' }).map(c => c.label), ['Empty key slot']);
   assert.deepEqual(acEndpointChips({ tier: 'uncloak', state: 'no-slot' }).map(c => c.label), ['Unknown']);
   assert.equal(fixUnavailableReason({ endpointSource: 'catalogue' }).length > 0, true);
-  assert.match(fixUnavailableReason({ endpointSource: 'catalogue' }), /Cloak.*(?:could not|did not|has not|hasn't).*setting/i);
+  assert.match(fixUnavailableReason({ endpointSource: 'catalogue' }), /CredLoop.*(?:could not|did not|has not|hasn't).*setting/i);
   assert.doesNotMatch(fixUnavailableReason({ endpointSource: 'catalogue' }), /cannot be overridden/i);
   assert.equal(fixUnavailableReason({ endpointSource: 'catalogue', overrideSupported: true }), '');
   assert.equal(fixUnavailableReason({ endpointSource: 'config' }), '');
@@ -1434,9 +1434,9 @@ test('pill refusal: the service reason reaches the owner, not "could not be sent
 
 test('update messages distinguish an unanswered install from an unsent request', () => {
   assert.equal(updateFailureText(new Error('install-timeout')),
-    'The update has not been confirmed after 3 minutes. Check the Windows permission prompt and the Cloak Shield tray before trying again.');
+    'The update has not been confirmed after 3 minutes. Check the Windows permission prompt and the CredLoop Shield tray before trying again.');
   assert.equal(updateRefusalText(409, { error: 'shield_not_connected', hint: 'The Cloak Shield is not connected to the service. Use the tray icon: Cloak update.' }),
-    'Cloak Shield is not connected. Open its tray menu and choose Cloak update.');
+    'CredLoop Shield is not connected. Open its tray menu and choose CredLoop update.');
 });
 
 test('status rollup: raw copy and stale ref count as held keys', () => {
@@ -1484,17 +1484,20 @@ test('drift (i) popup opens leftward from the actions lane, never widening the t
   assert.doesNotMatch(pop[0], /(?<!-)left\s*:/, 'no left anchor left behind');
 });
 
-test('C·L·O·A·K lockup: svg glyphs drawn from the icon construction, gold dots, no font (owner 2026-12-04)', () => {
+test('CredLoop lockup: svg glyphs drawn from the icon construction, gold dots, no font (owner 2026-12-04)', () => {
   const indexSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'composer', 'index.html'), 'utf8');
-  assert.match(indexSrc, /class="brand-glyphs" viewBox="-0\.5 0 570\.5 100"/, 'the glyph row keeps AA headroom left of dot1 ink');
-  assert.match(indexSrc, /aria-label="Cloak"/, 'the h1 keeps the accessible name');
+  assert.match(indexSrc, /class="brand-glyphs" viewBox="-0\.5 0 962\.5 100"/, 'the glyph row keeps AA headroom left of dot1 ink');
+  assert.match(indexSrc, /aria-label="CredLoop"/, 'the h1 keeps the accessible name');
   assert.match(indexSrc, /<linearGradient id="bgGold"/, 'the gold dot gradient ships inline defs');
+  assert.ok(indexSrc.includes('<title>CredLoop</title>'));
+  assert.ok(indexSrc.includes('href="/credloop.png"'));
+  assert.match(indexSrc, /<a class="footer-brand" href="https:\/\/cloakkey\.pages\.dev\/"[^>]*>Credl<svg[^>]*><use href="#credLoopPair"\/><\/svg>p<\/a>/);
   const glyphs = indexSrc.match(/<svg class="brand-glyphs"[\s\S]*?<\/svg>/)[0];
-  assert.equal((glyphs.match(/class="dot"/g) || []).length, 4, 'four separator dots — C·L·O·A·K, not LOAK');
-  assert.equal((glyphs.match(/<path(?![^>]*class=)/g) || []).length, 4, 'four letter glyphs: L, O, A, K');
+  assert.equal((glyphs.match(/class="dot"/g) || []).length, 6, 'six dots with a joined OO');
+  assert.equal((glyphs.match(/<path(?![^>]*class=)/g) || []).length, 6, 'R E D L linked OO P');
   assert.doesNotMatch(indexSrc, /<h1>LOAK<\/h1>/, 'the text LOAK wordmark is gone');
   const css = composerCss;
-  assert.match(css, /.brand-glyphs { height: 25px/, 'letters a step smaller, below the visible tile (owner 2026-12-04)');
+  assert.match(css, /.brand-glyphs { height: 23px/, 'letters a step smaller, below the visible tile (owner 2026-12-04)');
   assert.match(css, /\.brand-glyphs path\.dot \{ fill: url\(#bgGold\)/, 'dots are gold in dark theme');
   assert.match(css, /html\[data-theme="light"\] \.brand-glyphs path \{ fill: url\(#bgEngraveLight\)/, 'letters re-engrave in light theme');
   assert.doesNotMatch(css, /Baloo/, 'the wordmark no longer uses a font');
@@ -1571,13 +1574,13 @@ test('all terracotta buttons share the one clay material, light and dark (owner 
   assert.ok(shared, 'the shared clay rule covers tab, subtab and primary buttons');
 });
 
-test('C·L·O·A·K rhythm: every ink gap equals the O·A reference, letters smaller, deck colors (owner 2026-12-04)', () => {
+test('CredLoop rhythm: every ink gap equals the O·A reference, letters smaller, deck colors (owner 2026-12-04)', () => {
   const indexSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'composer', 'index.html'), 'utf8');
   const glyphs = indexSrc.match(/<svg class="brand-glyphs"[\s\S]*?<\/svg>/)[0];
   // one uniform pitch: dot ink 17 wide, gap 14.5, letter 100 — dot1 starts AT x=0
   const t = [...glyphs.matchAll(/translate\(([\d.]+) 0\)/g)].map((m) => parseFloat(m[1]));
-  assert.deepEqual(t, [0, 31.5, 146, 177.5, 292, 323.5, 438, 469.5], 'uniform 146 em pitch: dot|gap|letter|gap');
-  assert.match(glyphs, /viewBox="-0\.5 0 570\.5 100"/, 'the row ends at K ink plus AA headroom');
+  assert.deepEqual(t, [0, 31.5, 146, 177.5, 292, 323.5, 438, 469.5, 584, 615.5, 830, 861.5], 'uniform 146 em pitch: dot|gap|letter|gap');
+  assert.match(glyphs, /viewBox="-0\.5 0 962\.5 100"/, 'the row ends at P ink plus AA headroom');
   // engraved letters ride the switchboard KEYCAP colors per theme (,
   // fourth pass: 'this color of terracotta + the dark blue + gradients' = the app-row
   // card from the demo). dark = keycap blue gradient #1a2336→#151d2e (style.css:1940);
@@ -1586,9 +1589,9 @@ test('C·L·O·A·K rhythm: every ink gap equals the O·A reference, letters sma
   assert.match(indexSrc, /bgEngraveLight[\s\S]{0,200}stop-color="var\(--brand-word-color\)"[\s\S]{0,120}stop-color="var\(--brand-word-color\)"/, 'light glyphs use the shared brand color');
   const css = composerCss;
   assert.match(css, /drop-shadow\(0 1px 0 rgba\(226, 146, 110, 0\.38\)\)/, 'dark letters catch a terracotta rim light, not white');
-  assert.match(css, /.brand-glyphs { height: 25px/, 'letters a step smaller, below the visible tile (owner 2026-12-04)');
+  assert.match(css, /.brand-glyphs { height: 23px/, 'letters a step smaller, below the visible tile (owner 2026-12-04)');
   assert.match(css, /\.brand \{ gap: 3\.6px/, 'the chip gap stays 3.6px (shared with the version pill)');
-  assert.match(css, /\.brand-glyphs \{ height: 25px; width: auto; display: block; margin-left: -3\.3px/, 'png padding + viewBox lead cancelled so icon→dot1 ink gap = the letter gaps');
+  assert.match(css, /\.brand-glyphs \{ height: 23px; width: auto; display: block; margin-left: -3\.3px/, 'png padding + viewBox lead cancelled so icon→dot1 ink gap = the letter gaps');
 });
 
 test('update control: the version pill IS the update button — one control, not two (owner 2026-12-04)', () => {
@@ -2893,7 +2896,7 @@ test('an auth-rejected skip is attributed to the vendor, not to Cloak', () => {
   const t = warnStripText({ skipped: 1, reasons: ['auth-rejected (401)'] });
   assert.match(t, /auth-rejected \(401\)/, 'the frozen verdict string stays as-is');
   assert.match(t, /vendor/i, 'the vendor is named as the refuser');
-  assert.match(t, /not by cloak|not a cloak error/i, 'Cloak is explicitly cleared');
+  assert.match(t, /not by credloop|not a credloop error/i, 'CredLoop is explicitly cleared');
 });
 
 test('other skip reasons keep their plain text, no vendor attribution forced in', () => {

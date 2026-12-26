@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Start here · Cloak docs</title>
+<title>Start here · CredLoop docs</title>
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
 <div class="doc-shell">
 <header class="doc-top">
-  <a class="doc-brand" href="index.html" aria-label="Cloak"><img src="/icon.png?v=2" width="34" height="34" alt=""><span class="doc-word">Cloak</span></a>
+  <a class="doc-brand" href="index.html" aria-label="CredLoop"><img src="/icon.png?v=2" width="34" height="34" alt=""><span class="doc-word">CredLoop</span></a>
   <nav class="doc-nav" aria-label="Documentation">
     <a href="index.html">Overview</a>
     <a href="start.html">Start here</a>
@@ -29,15 +29,15 @@
 </header>
 
 <main>
-<h1>Install Cloak and protect your first key</h1>
+<h1>Install CredLoop and protect your first key</h1>
 
-<p class="lede">In this tutorial you install Cloak, turn on the Clipboard Shield, and vault your first key. Each step ends in something you can see on your screen.</p>
+<p class="lede">In this tutorial you install CredLoop, turn on the Clipboard Shield, and vault your first key. Each step ends in something you can see on your screen.</p>
 
-<p>Along the way you meet three words. The <strong>vault</strong> is Cloak's encrypted local store on this machine. A <strong>reference</strong> is an opaque <code>CLOAK_REF_…</code> placeholder that stands in for a key and carries no secret. <strong>Pairing</strong> teaches Cloak which vendor a key routes to.</p>
+<p>Along the way you meet three words. The <strong>vault</strong> is CredLoop's encrypted local store on this machine. A <strong>reference</strong> is an opaque <code>CLOAK_REF_…</code> placeholder that stands in for a key and carries no secret. <strong>Pairing</strong> teaches CredLoop which vendor a key routes to.</p>
 
 <div class="step">
   <h2><span class="step-num" aria-hidden="true">1</span>Check what you need</h2>
-  <p>You need a Windows machine and Node.js 22 or newer. You also need a Cloak install, either a git checkout of the project or the <code>cloaksecret</code> npm package.</p>
+  <p>You need a Windows machine and Node.js 22 or newer. You also need a CredLoop install, either a git checkout of the project or the <code>cloaksecret</code> npm package.</p>
   <p>For an npm install, use <code>cloak doctor</code>. For a Git checkout, use the command below. Run the read-only health check first. It reports Node, the Windows key store, the vault, the port, and the AI CLIs it finds on your PATH.</p>
   <pre><code>node bin/cloak.js doctor</code></pre>
   <div class="step-result"><span class="step-result-label">Result</span>Doctor prints one line per check and exits with code 1 if anything is broken. A clean report ends with a passing live self-test.</div>
@@ -49,7 +49,7 @@
   <pre><code>node bin/cloak.js setup</code></pre>
   <p>The command installs six things:</p>
   <ul>
-    <li>Launcher shims for the AI CLIs it finds, written into <code>%USERPROFILE%\.cloak\bin</code>, so a plain <code>gemini</code> or <code>claude</code> call runs through Cloak.</li>
+    <li>Launcher shims for the AI CLIs it finds, written into <code>%USERPROFILE%\.cloak\bin</code>, so a plain <code>gemini</code> or <code>claude</code> call runs through CredLoop.</li>
     <li>That folder, prepended to your user PATH.</li>
     <li>A Startup folder entry (<code>CloakService.vbs</code>) that starts the background service at login.</li>
     <li>The <code>CloakShield</code> scheduled task, so the Shield starts at login too.</li>
@@ -74,7 +74,7 @@
   <h2><span class="step-num" aria-hidden="true">4</span>Start the Shield and copy a key</h2>
   <p>Double-click the <strong>Cloak</strong> desktop shortcut. A green shield icon appears in the tray.</p>
   <p>Copy any API key, from an editor, a chat, or a terminal. The Shield detects the key-shaped text and swaps it for a reference within milliseconds, before any app can paste it.</p>
-  <div class="toast"><span class="toast-title">Cloak Shield</span>Swapped 1 key (openai) → safe reference. Copy the vendor URL next to pair it. Not a secret key? Copy it again to undo (10 mins).</div>
+  <div class="toast"><span class="toast-title">CredLoop Shield</span>Swapped 1 key (openai) → safe reference. Copy the vendor URL next to pair it. Not a secret key? Copy it again to undo (10 mins).</div>
   <p>The toast names the provider it detected. The tail of the toast changes with the situation: an undo hint when the swap is rewindable, and a pairing hint while the key waits for its vendor URL.</p>
   <p>Tried it with a fake key? Right-click the tray icon and press <strong>Undo last cloak</strong> within 10 minutes. The original text returns to the clipboard and the fake vault entry is deleted.</p>
   <div class="step-result"><span class="step-result-label">Result</span>The toast reports the swap. Whatever you paste next holds the reference, never the key.</div>
@@ -82,16 +82,16 @@
 
 <div class="step">
   <h2><span class="step-num" aria-hidden="true">5</span>Pair the vendor URL</h2>
-  <p>A reference becomes a working credential when Cloak knows which vendor it routes to. You teach it with a copy, in any order. The vendor URL comes from the vendor's own docs or dashboard.</p>
+  <p>A reference becomes a working credential when CredLoop knows which vendor it routes to. You teach it with a copy, in any order. The vendor URL comes from the vendor's own docs or dashboard.</p>
   <h3>URL first</h3>
   <p>Copy the vendor's page or dashboard URL. Then copy the key.</p>
-  <div class="toast"><span class="toast-title">Cloak Shield</span>Saved api.example.com. Copy your secret next. They'll pair automatically. (Ignore if your next copy isn't a secret.)</div>
+  <div class="toast"><span class="toast-title">CredLoop Shield</span>Saved api.example.com. Copy your secret next. They'll pair automatically. (Ignore if your next copy isn't a secret.)</div>
   <h3>Key first</h3>
   <p>Copy the key. It gets cloaked and waits in an in-memory pairing buffer for 10 minutes. Then copy the vendor URL, and they pair by themselves.</p>
   <h3>Both in one copy</h3>
   <p>Select the key and its URL together, and copy once. The key is cloaked and paired in a single step.</p>
   <p>Every completed pairing answers with the two facts your app config needs:</p>
-  <div class="toast"><span class="toast-title">Cloak Shield: paired</span>Paired with api.example.com. App base URL: http://127.0.0.1:8787/proxy/v1 — API key: your CLOAK_REF_…</div>
+  <div class="toast"><span class="toast-title">CredLoop Shield: paired</span>Paired with api.example.com. App base URL: http://127.0.0.1:8787/proxy/v1 — API key: your Vault reference</div>
   <div class="step-result"><span class="step-result-label">Result</span>The paired toast names the host and prints the base URL and the key slot for your app config.</div>
 </div>
 
@@ -104,14 +104,14 @@
 </div>
 
 <div class="callout callout--warn">
-  <p><span class="callout-title">Demo mode.</span> <code>npm run demo</code> starts an offline playground with a fake vendor and a mock model, for trying Cloak with no real keys. The demo files ship only in a git checkout. An installed npm package cannot start demo mode, Use the in-app <a href="playground.html">Playground</a> for examples with sample data.</p>
+  <p><span class="callout-title">Demo mode.</span> <code>npm run demo</code> starts an offline playground with a fake vendor and a mock model, for trying CredLoop with no real keys. The demo files ship only in a git checkout. An installed npm package cannot start demo mode, Use the in-app <a href="playground.html">Playground</a> for examples with sample data.</p>
 </div>
 
 <section id="remove">
   <h2>Removal and recovery</h2>
-  <p>Keep Cloak running. Stop model requests and open any app whose service manages credentials. Rescan in Vault. Check every app you used with Cloak, including manually configured tools that scans may miss.</p>
-  <p>For keys originally imported from an app, Disconnect returns the key and endpoint to that app. This can put a readable key back on disk. For a provider installed from Cloak, Disconnect only pauses its binding. Setup removal restores its direct connection in the same slot after confirmation.</p>
-  <p>To restore all managed app connections while keeping Cloak installed, open <strong>Settings → Restore your original credentials</strong>. Review the plaintext warning before confirming.</p>
+  <p>Keep CredLoop running. Stop model requests and open any app whose service manages credentials. Rescan in Vault. Check every app you used with CredLoop, including manually configured tools that scans may miss.</p>
+  <p>For keys originally imported from an app, Disconnect returns the key and endpoint to that app. This can put a readable key back on disk. For a provider installed from CredLoop, Disconnect only pauses its binding. Setup removal restores its direct connection in the same slot after confirmation.</p>
+  <p>To restore all managed app connections while keeping CredLoop installed, open <strong>Settings → Restore your original credentials</strong>. Review the plaintext warning before confirming.</p>
   <p>To remove npm setup, use <code>cloak uninstall-setup</code>. For a Git checkout, run the command below.</p>
   <pre><code>node bin/cloak.js uninstall-setup</code></pre>
   <p>Review the listed apps before confirming. If setup is retained, check Vault and History. Earlier restores may already have completed. Resolve conflicts before retrying. After success, verify each app without the proxy before stopping the service separately. This command keeps the encrypted Vault and does not remove a SYSTEM service installation.</p>
@@ -120,7 +120,7 @@
 
 <footer class="doc-foot">
   <p>Deleting a credential locally does not revoke it at the provider. Revoke keys in the provider console.</p>
-  <p>Served locally by your Cloak service. The Playground calls your local Cloak service.</p>
+  <p>Served locally by your CredLoop service. The Playground calls your local CredLoop service.</p>
   <p>Last validated 2026-12-03.</p>
 </footer>
 </div>

@@ -65,7 +65,7 @@ const bindComposerDiagnostics = ({
     diagnosticsPanel(card);
     const loading = document.createElement('div');
     loading.className = 'diag-row';
-    loading.textContent = 'Checking the Cloak service…';
+    loading.textContent = 'Checking the CredLoop service…';
     card.appendChild(loading);
     try {
       const { status, body } = await serviceActionRequest(signal => api('/admin/service/diagnostics', {
@@ -108,7 +108,7 @@ const bindComposerDiagnostics = ({
       err.className = 'diag-row';
       err.textContent = error.message === 'service-action-timeout'
         ? 'Diagnostics timed out. Try again, or run cloak doctor in a terminal.'
-        : 'Diagnostics failed — the Cloak service is unreachable.';
+        : 'Diagnostics failed — the CredLoop service is unreachable.';
       card.appendChild(err);
       toast(err.textContent, 'err');
     } finally {
@@ -162,7 +162,7 @@ const bindComposerDiagnostics = ({
       if (res.status === 403) {
         // M5 (audit 2026-11-12): restarting is admin-scoped now, say so in plain words
         // instead of "Restart failed (admin_only)".
-        showNeedsAdminHint('restart the Cloak service');
+        showNeedsAdminHint('restart the CredLoop service');
         return;
       }
       if (res.status !== 202) {
@@ -170,7 +170,7 @@ const bindComposerDiagnostics = ({
         return;
       }
       setServicePillRestarting();
-      toast('Restarting the Cloak service — cloaked apps lose the proxy for a few seconds.', 'warn');
+      toast('Restarting the CredLoop service — cloaked apps lose the proxy for a few seconds.', 'warn');
       const started = Date.now();
       let back = false;
       while (Date.now() - started < RESTART_TIMEOUT_MS) {
@@ -199,7 +199,7 @@ const bindComposerDiagnostics = ({
     } catch (error) {
       toast(error.message === 'service-action-timeout'
         ? 'Restart timed out. The service may still be restarting; reload the page to reconnect.'
-        : 'Restart failed — the Cloak service is unreachable.', 'err');
+        : 'Restart failed — the CredLoop service is unreachable.', 'err');
       btn.textContent = 'Restart service';
     } finally {
       btn.disabled = false;
@@ -214,7 +214,7 @@ const bindComposerDiagnostics = ({
     if (!restartArmed.has('restart')) {
       restartArmed.set('restart', setTimeout(() => {
         btn.textContent = 'Restart service';
-        btn.title = 'Restart the Cloak service (asks to confirm)';
+        btn.title = 'Restart the CredLoop service (asks to confirm)';
         restartArmed.delete('restart');
       }, 5000));
       btn.textContent = 'Restart service?';
@@ -223,7 +223,7 @@ const bindComposerDiagnostics = ({
     }
     clearTimeout(restartArmed.get('restart'));
     restartArmed.delete('restart');
-    btn.title = 'Restart the Cloak service (asks to confirm)';
+    btn.title = 'Restart the CredLoop service (asks to confirm)';
     void doRestart();
   });
 };

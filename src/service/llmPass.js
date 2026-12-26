@@ -11,7 +11,7 @@ const { storeDetectedSecret } = require('../cloak-core/vault');
 const { upstreamUrlError, isPrivateAddress } = require('../cloak-core/policy');
 const dns = require('node:dns').promises;
 const { loadCustomProviders } = require('../cloak-core/upstreamTable');
-const { REF_PATTERN } = require('../cloak-core/reference');
+const { REF_IN_TEXT_SOURCE } = require('../cloak-core/reference');
 
 const LLM_UPSTREAMS = {
   openai: 'https://api.openai.com',
@@ -47,7 +47,7 @@ const DROP_REQUEST_HEADERS = new Set([
 // auth headers get a REF-only drop (audit 2026-11-10): the CLI's own vendor credential must ride
 // upstream or the lane cannot work, but a CLOAK_REF_* can never authenticate and only leaks the format.
 const AUTH_HEADERS = new Set(['authorization', 'x-api-key', 'x-goog-api-key']);
-const REF_IN_AUTH = new RegExp(`(?:^|\\s)${REF_PATTERN.source.replace(/^\^/, '').replace(/\$$/, '')}`);
+const REF_IN_AUTH = new RegExp(`(?:^|\\s)${REF_IN_TEXT_SOURCE}`);
 
 // audit fix 2026-11-22 (finding 11): the pinned dial decompresses gzip/deflate/br itself. any
 // other encoding stays undecodable, so the body is forwarded as received with its header dropped.

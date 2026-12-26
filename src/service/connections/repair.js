@@ -134,7 +134,7 @@ function createConnectionsRepair({
           historyStore.append({ kind: 'event', event: { action: 'fix', subject: `${app}/${path.basename(file)} ${k.mask}`, verdict: 'fail', reason: 'missing-reference' } });
           return sendJson(res, 200, {
             status: 'failed', verdict: 'fail', reason,
-            fixHint: 'The config holds a CLOAK_REF the vault no longer knows. Add the real key again (it gets vaulted fresh) or delete that line from the config.',
+            fixHint: 'The config holds a reference the vault no longer knows. Add the real key again (it gets vaulted fresh) or delete that line from the config.',
             steps: [], test: null, keyId: k.keyId, proxyUrl: ctx.proxyBaseUrl,
           });
         }

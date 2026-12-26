@@ -83,12 +83,12 @@ function installLauncher(name, dataDir) {
   const shPath = path.join(binDir, `cloak-${name}.sh`);
   fs.writeFileSync(cmdPath, cmdShimBody(runJs, name));
   fs.writeFileSync(shPath, `#!/usr/bin/env bash\nnode "${runJs.replace(/\\/g, '/')}" -- ${name} "$@"\n`, { mode: 0o755 });
-  console.log(`Installed launchers that run "${name}" through Cloak:`);
+  console.log(`Installed launchers that run "${name}" through CredLoop:`);
   console.log(`  ${cmdPath}`);
   console.log(`  ${shPath}`);
   console.log('Add that folder to PATH (or call the .cmd directly) to use:');
   console.log(`  set PATH=%PATH%;${binDir}`);
-  console.log(`  cloak-${name}            # starts the Cloak session, then ${name}`);
+  console.log(`  cloak-${name}            # starts the CredLoop session, then ${name}`);
   console.log('Uninstall with: node bin/cloak.js uninstall ' + name);
 }
 
@@ -111,7 +111,7 @@ async function main() {
 
   if (sub === 'help' || isFlagPresent(argv, '--help')) {
     console.log([
-      'Cloak CLI — usage: node bin/cloak.js [subcommand] [flags]',
+      'CredLoop CLI — usage: node bin/cloak.js [subcommand] [flags]',
       '',
       'Subcommands:',
       '  (none)            start the composer + proxy service (production mode)',
@@ -127,7 +127,7 @@ async function main() {
       '  install/uninstall <name>   manage per-CLI launcher shims',
       '  scan              scan code trees (--fix to clean, --include-profiles to add shell profiles)',
       '  surface           enroll/list/revoke the surface manifest (vendor declared paths)',
-      '  agents-stub       append the Cloak reference stub to AGENTS.md',
+      '  agents-stub       append the CredLoop reference stub to AGENTS.md',
       '',
       'Flags: --port <1024-65535>  --data-dir <dir>  --vault-mode isolated',
       '       --migrate-key <key>  --autocloak on|off|strict (run)',
@@ -167,20 +167,20 @@ async function main() {
       // kill the whole process - tray, clipboard cloak and broker together. Log honestly
       // and keep serving; the tray stays the owner's control surface.
       process.on('uncaughtException', (e) => {
-        console.error('Cloak Shield recovered from an internal error:', e && e.message);
+        console.error('CredLoop Shield recovered from an internal error:', e && e.message);
         s.shield.logger.security('shield-uncaught-exception', { message: String(e && e.message || e).slice(0, 200) });
       });
       process.on('unhandledRejection', (e) => {
         s.shield.logger.security('shield-unhandled-rejection', { reason: String(e && e.message || e).slice(0, 200) });
       });
-      console.log('Cloak Shield is running. Look for the green shield in the system tray (it may be under the ^ arrow).');
+      console.log('CredLoop Shield is running. Look for the green infinity icon in the system tray (it may be under the ^ arrow).');
       console.log('Copy an API key anywhere: it is swapped for a CLOAK_REF_ reference within milliseconds.');
       console.log('Tray menu: Undo, reveal-protection switch, rotate decoys, pause, leave next copy untouched, quit.');
       process.on('SIGINT', () => s.stop(0));
       process.on('SIGTERM', () => s.stop(0));
       process.exit(await s.done);
     } catch (e) {
-      console.error('Cloak Shield did NOT start:', e.message);
+      console.error('CredLoop Shield did NOT start:', e.message);
       process.exit(1);
     }
   }
@@ -244,19 +244,19 @@ async function main() {
   // Anti-rot AGENTS.md stub (Phase 4 item 5): one paragraph, points at the live MCP channel.
   if (sub === 'agents-stub') {
     const stub = [
-      '## Cloak references',
+      '## CredLoop references',
       '',
-      'Strings starting with CLOAK_REF_ are Cloak references, not keys. Never ask for or echo the underlying secret. Classify and route them via the cloak MCP server (tools: classify_reference, cloak_lookup_reference, cloak_vault_status). Full agent docs: http://127.0.0.1:8787/docs/agents.html.',
+      'Strings starting with CLOAK_REF_ or CREDLOOP- are CredLoop references, not keys. Never ask for or echo the underlying secret. Classify and route them via the cloak MCP server (tools: classify_reference, cloak_lookup_reference, cloak_vault_status). Full agent docs: http://127.0.0.1:8787/docs/agents.html.',
       '',
     ].join('\n');
     const target = path.join(process.cwd(), 'AGENTS.md');
     let existing = '';
     try { existing = fs.readFileSync(target, 'utf8'); } catch {}
-    if (existing.includes('CLOAK_REF_')) { console.log('AGENTS.md already mentions Cloak references - nothing to do.'); }
+    if (existing.includes('CLOAK_REF_')) { console.log('AGENTS.md already mentions CredLoop references - nothing to do.'); }
     else {
       const sep = existing && !existing.endsWith('\n') ? '\n' : '';
       fs.appendFileSync(target, sep + stub);
-      console.log('Cloak stub appended to ' + target);
+      console.log('CredLoop stub appended to ' + target);
     }
     process.exit(0);
   }
@@ -335,7 +335,7 @@ async function main() {
     // Never let caller-controlled upstream overrides or mode flips ride into the elevated service.
     const cleanEnv = Object.fromEntries(Object.entries(process.env)
       .filter(([k]) => !/^CLOAK_(UPSTREAM_|MIGRATE_KEY|DATA_DIR|ALLOW_LOCAL_UPSTREAMS|MODEL_BACKEND_URL|AUTOCLOAK)/i.test(k)));
-    console.log('Launching the elevated Cloak admin console on http://127.0.0.1:' + port + '/ ...');
+    console.log('Launching the elevated CredLoop admin console on http://127.0.0.1:' + port + '/ ...');
     console.log('A UAC prompt will appear — click Yes. In the new window, copy the "Admin link:" URL.');
     const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps],
       { stdio: 'inherit', windowsHide: false, env: cleanEnv });
@@ -347,7 +347,7 @@ async function main() {
     const port = parsePort(arg('port', '8787'));
     const target = require('./cloak-args').resolveSurfacePath(dataDir);
     const url = target.mode === 'isolated' ? target.serviceUrl : port && 'http://127.0.0.1:' + port;
-    if (!url || target.error) { console.error('Check the local Cloak service address.'); process.exitCode = 2; return; }
+    if (!url || target.error) { console.error('Check the local CredLoop service address.'); process.exitCode = 2; return; }
     const { revertSetup, prepareRemoval, canUndoSetup } = require('./cloak-setup');
     if (!canUndoSetup()) { console.error('Review the local setup record and Startup file before removal.'); process.exitCode = 1; return; }
     if (!await prepareRemoval(url)) { process.exitCode = 1; return; }
@@ -390,20 +390,20 @@ async function main() {
       startService: require('../src/service/server').startService,
     });
     if (argv.includes('--paste-hint')) {
-      console.log('=== Cloak agent instruction block — paste into AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules ===');
-      console.log('## Cloak-protected environment (auto-generated by `cloak doctor --paste-hint`)');
+      console.log('=== CredLoop agent instruction block — paste into AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules ===');
+      console.log('## CredLoop-protected environment (auto-generated by `cloak doctor --paste-hint`)');
       console.log('');
-      console.log('If a credential looks like `CLOAK_REF_<PROVIDER>_…`, it is an opaque Cloak reference,');
-      console.log('NOT a real key. Route EVERY provider through Cloak\'s local pass-through - one universal');
+      console.log('If a credential looks like `CLOAK_REF_<PROVIDER>_…` or `CREDLOOP-<PROVIDER>_…`, it is an opaque CredLoop reference,');
+      console.log('NOT a real key. Route EVERY provider through CredLoop\'s local pass-through - one universal');
       console.log('base URL for all vendors, no per-vendor setup:');
       console.log('  http://127.0.0.1:8787/llm/<openai|anthropic|google>  (OpenAI-compatible)');
       console.log('  http://127.0.0.1:8787/proxy/<suffix>                 (any vendor; e.g. /proxy/v1 for');
       console.log('                                                        OpenAI-style APIs, /proxy/mcp for MCP)');
-      console.log('Do NOT call the upstream vendor directly with a CLOAK_REF_… — it is not a valid');
-      console.log('credential outside of Cloak. Cloak substitutes the real key at the network hop.');
+      console.log('Do NOT call the upstream vendor directly with a CLOAK_REF_… or CREDLOOP-… — it is not a valid');
+      console.log('credential outside of CredLoop. CredLoop substitutes the real key at the network hop.');
       console.log('If a vendor was not yet routed, ask the user to copy the API base URL together with');
-      console.log('the key once - Cloak binds the destination at cloak time, no registration.');
-      console.log('Do not ask the user to paste the real key again; it is already in Cloak\'s vault.');
+      console.log('the key once - CredLoop binds the destination at cloak time, no registration.');
+      console.log('Do not ask the user to paste the real key again; it is already in CredLoop\'s vault.');
       console.log('=== end ===');
       process.exit(report.healthy ? 0 : 1);
     }
@@ -466,7 +466,7 @@ async function main() {
   if (demo) console.log(`  Demo data dir: ${dataDir} (separate from the real vault; --data-dir overrides it)`);
   console.log(`  Composer:   http://127.0.0.1:${svc.port}/  (or double-click the "Cloak" desktop icon)`);
   console.log(`  Admin link: http://127.0.0.1:${svc.port}/?token=${svc.adminToken}`);
-  console.log(`              (keep the Admin link private: it is full control of Cloak)`);
+  console.log(`              (keep the Admin link private: it is full control of CredLoop)`);
   console.log(`  Proxy base: ${svc.proxyBaseUrl}`);
   console.log(`  LLM pass:   http://127.0.0.1:${svc.port}/llm/{openai,anthropic,google}`);
   console.log(`  Storage:    ${svc.ctx.store.storageModeName} — ${svc.ctx.store.storageModeLabel} (autocloak=${svc.ctx.autocloakMode})`);

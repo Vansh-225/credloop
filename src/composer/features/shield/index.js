@@ -175,7 +175,7 @@ const createComposerShield = ({
         toast(`Shield: unexpected response "${body.status}".`, 'warn');
       }
     } catch {
-      toast('Shield command failed — the Cloak service is unreachable.', 'err');
+      toast('Shield command failed — the CredLoop service is unreachable.', 'err');
     } finally {
       state.shieldBusy = null;
       btn.disabled = false;

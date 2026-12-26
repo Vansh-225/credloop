@@ -300,7 +300,7 @@ public class CloakShieldHost : Form
         iconOn = MakeIcon(Color.FromArgb(34, 160, 90));
         iconDown = MakeIcon(Color.FromArgb(200, 40, 40));
         tray.Icon = iconOn;
-        tray.Text = "Cloak Shield";
+        tray.Text = "CredLoop Shield";
         tray.ContextMenuStrip = menu;
         menu.Renderer = darkRenderer;
         menu.BackColor = Color.FromArgb(30, 30, 32);
@@ -333,6 +333,8 @@ public class CloakShieldHost : Form
         Send(new Dictionary<string, object> { { "t", "ready" } });
     }
 
+    [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr icon);
+
     static Icon MakeIcon(Color c)
     {
         using (var bmp = new Bitmap(32, 32))
@@ -340,10 +342,26 @@ public class CloakShieldHost : Form
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Transparent);
-            var pts = new[] { new Point(16, 2), new Point(29, 7), new Point(27, 20), new Point(16, 30), new Point(5, 20), new Point(3, 7) };
-            using (var b = new SolidBrush(c)) g.FillPolygon(b, pts);
-            using (var p = new Pen(Color.White, 2.5f)) { g.DrawLine(p, 10, 16, 15, 21); g.DrawLine(p, 15, 21, 23, 10); }
-            return Icon.FromHandle(bmp.GetHicon());
+            using (var loop = new GraphicsPath())
+            using (var pen = new Pen(c, 4))
+            {
+                pen.LineJoin = LineJoin.Round;
+                loop.AddLine(6, 9, 10, 9);
+                loop.AddLine(10, 9, 22, 23);
+                loop.AddLine(22, 23, 26, 23);
+                loop.AddArc(22, 15, 8, 8, 90, -90);
+                loop.AddArc(22, 9, 8, 8, 0, -90);
+                loop.AddLine(26, 9, 22, 9);
+                loop.AddLine(22, 9, 10, 23);
+                loop.AddLine(10, 23, 6, 23);
+                loop.AddArc(2, 15, 8, 8, 90, 90);
+                loop.AddArc(2, 9, 8, 8, 180, 90);
+                loop.CloseFigure();
+                g.DrawPath(pen, loop);
+            }
+            IntPtr handle = bmp.GetHicon();
+            try { using (var icon = Icon.FromHandle(handle)) return (Icon)icon.Clone(); }
+            finally { DestroyIcon(handle); }
         }
     }
 
@@ -564,7 +582,7 @@ public class CloakShieldHost : Form
         string xaml = @"
 <Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-        Title='Cloak Shield' Width='472' Height='284'
+        Title='CredLoop Shield' Width='472' Height='284'
         WindowStyle='None' AllowsTransparency='True' Background='Transparent'
         ShowInTaskbar='False' ShowActivated='True' Topmost='True' ResizeMode='NoResize'
         WindowStartupLocation='CenterScreen' FontFamily='Segoe UI'>
@@ -573,7 +591,7 @@ public class CloakShieldHost : Form
       <DropShadowEffect BlurRadius='22' ShadowDepth='0' Opacity='0.38' Color='#99000000'/>
     </Border.Effect>
     <Canvas x:Name='Pad' Width='438' Height='250' Background='Transparent'>
-      <TextBlock Canvas.Left='28' Canvas.Top='20' Text='CLOAK SHIELD' FontSize='10.5' FontWeight='SemiBold' Foreground='@MUTED'/>
+      <TextBlock Canvas.Left='28' Canvas.Top='20' Text='CREDLOOP SHIELD' FontSize='10.5' FontWeight='SemiBold' Foreground='@MUTED'/>
       <TextBlock x:Name='TitleText' Canvas.Left='28' Canvas.Top='46' Width='382' Text='' FontSize='16' FontWeight='Bold' Foreground='@INKCOL' TextWrapping='Wrap'/>
       <TextBlock x:Name='BodyText' Canvas.Left='28' Canvas.Top='96' Width='382' Text='' FontSize='12.3' Foreground='@MUTED' TextWrapping='Wrap'/>
       <Border x:Name='Pill' Canvas.Left='28' Canvas.Top='152' Width='382' Height='46' CornerRadius='10' BorderThickness='1' BorderBrush='@LINECOL' Background='@SOFTBG'>
@@ -645,7 +663,7 @@ public class CloakShieldHost : Form
         mark.Location = new Point(14, 22); mark.Size = new Size(34, 44);
         mark.TextAlign = ContentAlignment.MiddleCenter;
         var ttl = new Label();
-        ttl.Text = title ?? "Cloak Shield";
+        ttl.Text = title ?? "CredLoop Shield";
         ttl.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
         ttl.Location = new Point(54, 12); ttl.Size = new Size(310, 22);
         var bdy = new Label();
@@ -1098,8 +1116,8 @@ public class CloakShieldHost : Form
     {
         if (quitting) return;
         tray.Icon = iconDown;
-        tray.Text = "Cloak Shield: STOPPED, not protecting";
-        tray.ShowBalloonTip(10000, "Cloak Shield stopped", "Your clipboard is NOT being protected. Start the Shield again.", ToolTipIcon.Error);
+        tray.Text = "CredLoop Shield: STOPPED, not protecting";
+        tray.ShowBalloonTip(10000, "CredLoop Shield stopped", "Your clipboard is NOT being protected. Start the Shield again.", ToolTipIcon.Error);
         var t = new System.Windows.Forms.Timer { Interval = 10000 };
         t.Tick += (s, e) => Shutdown();
         t.Start();
@@ -1131,13 +1149,13 @@ public class CloakShieldHost : Form
                 tray.Icon = mode == "on" ? iconOn : iconDown;
                 // Windows NotifyIcon.Text hard-cap is 63 chars and the SETTER itself throws
                 // on longer values - clamp BEFORE assigning, never after (2026-11-07 crash).
-                var tipText = Str(cmd, "tip"); if (string.IsNullOrEmpty(tipText)) tipText = "Cloak Shield";
+                var tipText = Str(cmd, "tip"); if (string.IsNullOrEmpty(tipText)) tipText = "CredLoop Shield";
                 if (tipText.Length > 63) tipText = tipText.Substring(0, 63);
                 tray.Text = tipText;
                 break;
             case "menu": ApplyMenu(cmd); break;
             case "toast":
-                ShowToast(Str(cmd, "title") ?? "Cloak Shield", Str(cmd, "body") ?? "", Str(cmd, "level"));
+                ShowToast(Str(cmd, "title") ?? "CredLoop Shield", Str(cmd, "body") ?? "", Str(cmd, "level"));
                 break;
             case "quit": quitting = true; RemovePasteHook(); Shutdown(); break;
             case "pasteLock": SetPasteLock(Str(cmd, "mode") ?? "off", Num(cmd, "reqId", 0)); break;
@@ -1145,7 +1163,7 @@ public class CloakShieldHost : Form
                 // "Open dashboard": hand the URL to the shell. The Shield only ever sends the
                 // dashboard's own loopback origin, so this cannot be turned into an open-proxy.
                 try { System.Diagnostics.Process.Start(Str(cmd, "url") ?? "http://127.0.0.1:8787"); }
-                catch (Exception) { tray.ShowBalloonTip(4000, "Cloak Shield", "Could not open the dashboard. Start it from the Start menu, or browse to http://127.0.0.1:8787.", ToolTipIcon.Warning); }
+                catch (Exception) { tray.ShowBalloonTip(4000, "CredLoop Shield", "Could not open the dashboard. Start it from the Start menu, or browse to http://127.0.0.1:8787.", ToolTipIcon.Warning); }
                 break;
             case "confirm": ShowConfirm(cmd); break;
         }
@@ -1249,10 +1267,10 @@ public class CloakShieldHost : Form
         // frame, so the TRAY TOOLTIP is the line that ticks once per second - this head
         // line is not repainted per second, a menu that repaints under the cursor fights
         // the click).
-        var headText = off ? "Cloak Shield: PROTECTION OFF (turn it on in the dashboard)"
-            : (paused ? "Cloak Shield: PAUSED - copies left untouched"
-            : (pasteLocked ? "Cloak Shield: protecting - paste-blocked"
-            : "Cloak Shield: protecting"));
+        var headText = off ? "CredLoop Shield: PROTECTION OFF (turn it on in the dashboard)"
+            : (paused ? "CredLoop Shield: PAUSED - copies left untouched"
+            : (pasteLocked ? "CredLoop Shield: protecting - paste-blocked"
+            : "CredLoop Shield: protecting"));
         var head = new ToolStripMenuItem(headText) { Enabled = false };
         menu.Items.Add(head);
         menu.Items.Add(new ToolStripSeparator());
@@ -1318,13 +1336,13 @@ public class CloakShieldHost : Form
         var updVer = "v" + (string.IsNullOrEmpty(Str(st, "updateVersion")) ? "\u2014" : Str(st, "updateVersion"));
         var sep = "\u00B7";
         var arrow = "\u2192";
-        var updText = updateStaged ? ("Cloak update " + sep + " " + updVer + " " + arrow + " install now")
-                                   : ("Cloak update - up to date " + sep + " " + updVer);
+        var updText = updateStaged ? ("CredLoop update " + sep + " " + updVer + " " + arrow + " install now")
+                                   : ("CredLoop update - up to date " + sep + " " + updVer);
         var upd = new ToolStripMenuItem(updText) { Enabled = updateStaged };
         upd.Click += (s, e) => Emit("update", null);
         menu.Items.Add(upd);
         menu.Items.Add(new ToolStripSeparator());
-        var quit = new ToolStripMenuItem("Quit Cloak Shield");
+        var quit = new ToolStripMenuItem("Quit CredLoop Shield");
         quit.Click += (s, e) => Emit("quit", null);
         menu.Items.Add(quit);
     }

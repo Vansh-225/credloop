@@ -35,7 +35,7 @@ const createComposerDiscovery = ({
     if (state.acDeepRequests.has(appId)) return;
     const approveService = !cancel && state.scan?.apps?.find(app => app.id === appId)?.serviceDiscovery;
     if (approveService && !await new Promise(resolve => askConfirm(
-      'Read credentials locally and remember this app for future scans? Its service returns all credentials, including secrets. Cloak stores an encrypted list of active providers for this profile. Offline, only selected provider IDs are read. No app settings will change.',
+      'Read credentials locally and remember this app for future scans? Its service returns all credentials, including secrets. CredLoop stores an encrypted list of active providers for this profile. Offline, only selected provider IDs are read. No app settings will change.',
       () => resolve(true), () => resolve(false)))) return;
     state.acDeepRequests.add(appId);
     state.acDiscoveryErrors.delete(appId);
@@ -52,7 +52,7 @@ const createComposerDiscovery = ({
         res.body?.error === 'service-approval-required' ? 'Select a single running service before scanning.' : fallback);
       else if (jobs === state.acDeepJobs) trackDeepScan(res.body.job);
     } catch {
-      state.acDiscoveryErrors.set(appId, fallback + ' Run diagnostics to check the Cloak service.');
+      state.acDiscoveryErrors.set(appId, fallback + ' Run diagnostics to check the CredLoop service.');
     } finally {
       if (state.acDiscoveryErrors.has(appId)) toast(state.acDiscoveryErrors.get(appId), 'err');
       state.acDeepRequests.delete(appId);

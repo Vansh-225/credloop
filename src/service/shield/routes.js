@@ -28,7 +28,7 @@ function createShieldRoutes({
       // P4/P7 closed: the command channel (+ alert relay) is page -> service -> Shield.
       if (scope !== 'shield') {
         logger.security('shield-command-read-denied', { scope });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'The command channel is the Cloak Shield\'s own poll.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'The command channel is the CredLoop Shield\'s own poll.' });
       }
       shieldState.shieldSeenAt = Date.now();
       const alert = shieldAlertQueue.shift() || null;
@@ -82,7 +82,7 @@ function createShieldRoutes({
         logger.security('shield-update-refused-offline', {});
         return sendJson(res, 409, {
           error: 'shield_not_connected',
-          hint: 'The Cloak Shield is not connected to the service. Use the tray icon: Cloak update.',
+          hint: 'The CredLoop Shield is not connected to the service. Use the tray icon: CredLoop update.',
         });
       }
       const pending = shieldState.shieldCommandQueue.find((c) => c.action === 'update');
@@ -99,7 +99,7 @@ function createShieldRoutes({
     if (req.method === 'POST' && url.pathname === '/admin/shield/state') {
       if (scope !== 'shield') {
         logger.security('shield-state-denied', { scope });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'Shield state is reported by the Cloak Shield itself.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'Shield state is reported by the CredLoop Shield itself.' });
       }
       const rb = await readBody(req, JSON_BODY_LIMIT);
       if (!rb.ok) return sendJson(res, 413, { error: 'body_too_large' });
@@ -132,7 +132,7 @@ function createShieldRoutes({
       // the command ack is the SHIELD's own report; a page-token holder cannot consume it.
       if (scope !== 'shield') {
         logger.security('shield-command-ack-denied', { scope });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'The command ack is the Cloak Shield\'s own channel.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'The command ack is the CredLoop Shield\'s own channel.' });
       }
       const rb = await readBody(req, JSON_BODY_LIMIT);
       if (!rb.ok) return sendJson(res, 413, { error: 'body_too_large' });

@@ -279,7 +279,7 @@ const createComposerNavigation = ({
       case 'docs':
         return { title: 'Docs', dot: 'var(--accent)', detail: 'Local proxy spec · CLI flags · offline reference' };
       default:
-        return { title: 'Cloak', dot: 'var(--muted)', detail: '' };
+        return { title: 'CredLoop', dot: 'var(--muted)', detail: '' };
     }
   }
 

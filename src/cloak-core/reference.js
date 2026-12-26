@@ -7,7 +7,10 @@ const crypto = require('node:crypto');
 
 const REF_PREFIX = 'CLOAK_REF_';
 
-const REF_PATTERN = /^CLOAK_REF_([A-Z0-9]{1,24})_([0-9a-f]{32})$/;
+const REF_PATTERN = /^(?:CLOAK_REF_|CREDLOOP-)([A-Z0-9]{1,24})_([0-9a-f]{32})$/;
+
+const REF_IN_TEXT_SOURCE = REF_PATTERN.source.slice(1, -1);
+const hasReferencePrefix = value => typeof value === 'string' && /^(?:CLOAK_REF_|CREDLOOP-)/.test(value);
 
 function providerTag(provider) {
   const tag = String(provider || 'generic').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -29,4 +32,4 @@ function isReference(s) {
   return parseReference(s) !== null;
 }
 
-module.exports = { generateReference, parseReference, isReference, REF_PATTERN };
+module.exports = { generateReference, parseReference, isReference, REF_PATTERN, REF_IN_TEXT_SOURCE, hasReferencePrefix };

@@ -36,7 +36,7 @@ function createSystemUpdates({
       }
       logger.security('update-run-lane-closed', { scope });
       /* Queue and verify the update through Shield. */
-      return sendJson(res, 410, { error: 'update_lane_closed', hint: 'Install the staged build from the Cloak Shield tray (Cloak update); Windows asks once.' });
+      return sendJson(res, 410, { error: 'update_lane_closed', hint: 'Install the staged build from the CredLoop Shield tray (CredLoop update); Windows asks once.' });
     }
     return NEXT;
   };

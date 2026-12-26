@@ -224,7 +224,7 @@ const createComposerHistory = ({
       if (inotice.text) toast([inotice.text], 'err');
     } catch (e) {
       if (seq !== hist.reqSeq) return;
-      if (!hist.loadFailed) toast('History unavailable. Cloak will retry automatically.', 'warn');
+      if (!hist.loadFailed) toast('History unavailable. CredLoop will retry automatically.', 'warn');
       hist.loadFailed = true;
       errEl.textContent = `History unavailable (${e.message}) — retrying automatically.`;
       errEl.classList.remove('hidden');

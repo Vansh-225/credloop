@@ -387,7 +387,7 @@ const { spawn } = require('node:child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const HELPER = path.join(ROOT, 'src', 'shield', 'helper.ps1');
 const CHALLENGE = 'c1'.repeat(16);
-const TITLE = 'Cloak Shield';
+const TITLE = 'CredLoop Shield';
 
 const FIND_POST_PS1 = `
 param([string]$Needle)

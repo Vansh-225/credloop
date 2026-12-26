@@ -1,5 +1,7 @@
 'use strict';
 
+const { isReference } = require('./reference');
+
 // Only extend a provider block the app already owns. Never edit its shipped catalogue.
 function refuse() { throw new Error('override-target-changed-or-ambiguous'); }
 
@@ -40,7 +42,7 @@ function hermesBindings(text) {
 function providerMapEndpoint(text, { id, context, reference }, url, remove = false) {
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
   if (remove || typeof id !== 'string' || !id || typeof context !== 'string' ||
-      typeof reference !== 'string' || !/^CLOAK_REF_/.test(reference)) refuse();
+      typeof reference !== 'string' || !isReference(reference)) refuse();
   const doc = JSON.parse(text);
   const providers = doc?.providers;
   if (!object(providers) || !Object.prototype.hasOwnProperty.call(providers, id)) refuse();

@@ -1,6 +1,6 @@
 ---
 name: cloak
-description: "How to recognize and correctly use Cloak references (CLOAK_REF_*) in this environment, how to classify unknown keys as public vs secret, and how to route authenticated calls through the local Cloak proxy without ever seeing the underlying secrets. Use whenever the user shares API keys, asks you to set up integrations, or you encounter a CLOAK_REF_* string or a key-shaped token."
+description: "How to recognize and correctly use CredLoop references (CLOAK_REF_* or CREDLOOP-*) in this environment, how to classify unknown keys as public vs secret, and how to route authenticated calls through the local Cloak proxy without ever seeing the underlying secrets. Use whenever the user shares API keys, asks you to set up integrations, or you encounter a CLOAK_REF_* string or a key-shaped token."
 ---
 
 # Cloak references
@@ -12,6 +12,7 @@ vault you are not meant to read. What you receive instead are **references**.
 
 ```
 CLOAK_REF_<PROVIDER>_<32 hex>
+CREDLOOP-<PROVIDER>_<32 hex>
 example: CLOAK_REF_OPENAI_3e5631435bb1c1e6beaa215ba86f56b8
 ```
 

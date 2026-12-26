@@ -19,7 +19,7 @@ const TOOLS = [
   {
     name: 'classify_reference',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    description: 'Classify a token: is it a Cloak reference, a public-by-design key, or a secret? Returns { provider, class: ref|pub|svc|llm|unknown, call }. Use before storing or publishing any key-shaped string.',
+    description: 'Classify a token: is it a CredLoop reference, a public-by-design key, or a secret? Returns { provider, class: ref|pub|svc|llm|unknown, call }. Use before storing or publishing any key-shaped string.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -32,11 +32,11 @@ const TOOLS = [
   {
     name: 'cloak_lookup_reference',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    description: 'Look up a CLOAK_REF_* reference in the local Cloak vault: is it real, what provider it routes to, and exactly how to call through the Cloak proxy (base URL + auth header). Returns metadata only - never the underlying secret.',
+    description: 'Look up a CLOAK_REF_* or CREDLOOP-* reference in the local CredLoop vault: is it real, what provider it routes to, and exactly how to call through the CredLoop proxy (base URL + auth header). Returns metadata only - never the underlying secret.',
     inputSchema: {
       type: 'object',
       properties: {
-        reference: { type: 'string', description: 'A CLOAK_REF_<PROVIDER>_<hex> reference' },
+        reference: { type: 'string', description: 'A CLOAK_REF_<PROVIDER>_<32 hex> or CREDLOOP-<PROVIDER>_<32 hex> reference' },
       },
       required: ['reference'],
     },
@@ -44,19 +44,19 @@ const TOOLS = [
   {
     name: 'cloak_vault_status',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    description: 'Read-only status of the local Cloak vault: how many credentials, which providers, service health. Use to check that a reference the user mentions should exist.',
+    description: 'Read-only status of the local CredLoop vault: how many credentials, which providers, service health. Use to check that a reference the user mentions should exist.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'cloak_install_consumer',
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
-    description: 'Install a vaulted Cloak reference into only the apps and per-app references approved by a dashboard handoff. The service reuses the existing multi-app installer, never accepts a key value, and returns metadata-only results.',
+    description: 'Install a vaulted CredLoop reference into only the apps and per-app references approved by a dashboard handoff. The service reuses the existing multi-app installer, never accepts a key value, and returns metadata-only results.',
     inputSchema: {
       type: 'object',
       properties: {
-        handoffId: { type: 'string', description: 'Opaque handoff id copied from Cloak' },
+        handoffId: { type: 'string', description: 'Opaque handoff id copied from CredLoop' },
         apps: { type: 'array', items: { type: 'string' }, description: 'Subset of approved app ids; omit only to use every approved app' },
-        references: { type: 'object', additionalProperties: { type: 'string' }, description: 'Optional per-app CLOAK_REF values copied from the handoff; values must match the approved scope' },
+        references: { type: 'object', additionalProperties: { type: 'string' }, description: 'Optional per-app reference values copied from the handoff; values must match the approved scope' },
       },
       required: ['handoffId'],
       additionalProperties: false,
@@ -65,11 +65,11 @@ const TOOLS = [
   {
     name: 'cloak_verify_consumer',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-    description: 'Verify only the approved apps in a Cloak handoff by reading reference/protocol/model/proxy metadata, with an optional safe connection probe. Never returns consumer config content or the underlying credential.',
+    description: 'Verify only the approved apps in a CredLoop handoff by reading reference/protocol/model/proxy metadata, with an optional safe connection probe. Never returns consumer config content or the underlying credential.',
     inputSchema: {
       type: 'object',
       properties: {
-        handoffId: { type: 'string', description: 'Opaque handoff id copied from Cloak' },
+        handoffId: { type: 'string', description: 'Opaque handoff id copied from CredLoop' },
         apps: { type: 'array', items: { type: 'string' }, description: 'Subset of approved app ids; omit only to verify every approved app' },
         probe: { type: 'boolean', description: 'Also run the existing destination/vendor probe; defaults to false' },
       },
@@ -144,7 +144,7 @@ class McpStdioServer {
     if (name === 'cloak_lookup_reference') {
       const reference = typeof args?.reference === 'string' ? args.reference : '';
       if (!isReference(reference)) {
-        return { found: false, reason: 'not-a-cloak-reference (expected CLOAK_REF_<PROVIDER>_<32 hex>)' };
+        return { found: false, reason: 'not-a-cloak-reference (expected CLOAK_REF_<PROVIDER>_<32 hex> or CREDLOOP-<PROVIDER>_<32 hex>)' };
       }
       if (!this.vault) return { found: null, degraded: this.degraded || 'vault client unavailable' };
       const list = (await this.vault.recent(1000)).filter(r => r.reference === reference);
@@ -161,7 +161,7 @@ class McpStdioServer {
           baseUrl: this.vault.serviceUrl + '/proxy',
           headers: { authorization: `Bearer ${reference}` },
           paths: (rec.caps && rec.caps.allowedPathPrefixes) || undefined,
-          note: 'Send the reference as the Bearer token to the Cloak proxy; the service injects the real key at the allowlisted destination. Never ask the owner for the underlying key.',
+          note: 'Send the reference as the Bearer token to the CredLoop proxy; the service injects the real key at the allowlisted destination. Never ask the owner for the underlying key.',
         },
       };
     }

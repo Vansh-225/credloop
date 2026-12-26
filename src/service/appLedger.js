@@ -4,6 +4,7 @@
 // app whose config was deleted vanished with its vault keys. this remembers ids for the missing report.
 const fs = require('node:fs');
 const path = require('node:path');
+const { isReference } = require('../cloak-core/reference');
 
 // app id shape (letters, digits, dash), shared by the write and the new-apps alert so junk ids never enter.
 const LEDGER_ID = /^[a-z0-9-]{1,64}$/;
@@ -23,7 +24,7 @@ function readLedger(dataDir) {
   const apps = {};
   for (const [id, v] of Object.entries(doc.apps)) {
     if (!/^[a-z0-9-]{1,64}$/.test(id) || !v || typeof v !== 'object') continue;
-    const refs = Array.isArray(v.references) ? v.references.filter(r => typeof r === 'string' && /^CLOAK_REF_[A-Z0-9]{1,24}_[0-9a-f]{32}$/.test(r)).slice(0, 64) : [];
+    const refs = Array.isArray(v.references) ? v.references.filter(isReference).slice(0, 64) : [];
     apps[id] = { name: typeof v.name === 'string' ? v.name.slice(0, 80) : id, lastSeen: typeof v.lastSeen === 'string' ? v.lastSeen : null, references: refs };
   }
   return { version: 1, apps };

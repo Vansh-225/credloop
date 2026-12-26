@@ -260,7 +260,7 @@ test('shield: the tray shows a live countdown while a raw value is exposed', asy
   assert.ok(two < one, `the countdown keeps ticking (${one} -> ${two}) — one tick per second`);
 
   await new Promise(r => setTimeout(r, 2200)); // ~t4.4: the clear fired, the lock is retired
-  assert.equal(helper.state.tip, 'Cloak Shield: protecting',
+  assert.equal(helper.state.tip, 'CredLoop Shield: protecting',
     'after the clear the tray is back to the plain protecting line');
   assert.equal(helper.menu.pasteLock, false, 'the paste lock is retired with the clear');
 });
@@ -2229,7 +2229,7 @@ test('a staged build launches once, reports success, and refreshes the menu', as
   const ok = await shield._onMenu({ item: 'update' });
   assert.equal(ok, true);
   assert.equal(calls.length, 1, 'exactly one launch');
-  assert.ok(helper.toasts.some((t) => /Windows will ask permission once/i.test(t.body)), 'the Cloak update toast explains UAC');
+  assert.ok(helper.toasts.some((t) => /Windows will ask permission once/i.test(t.body)), 'the CredLoop update toast explains UAC');
   assert.ok(helper.toasts.some((t) => /passed its health check/i.test(t.body)), 'success is reported');
   assert.ok(logger.events.some((e) => e[0] === 'cloak-update-started'));
   assert.ok(logger.events.some((e) => e[0] === 'cloak-update-ok'));
@@ -2330,8 +2330,8 @@ test('a leftover update request is acked and replays into the one-UAC launcher',
 test('the tray update line installs when staged and is status-only when up to date', () => {
   const ps = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'shield', 'helper.ps1'), 'utf8');
   assert.match(ps, /Str\(st, "updateVersion"\)/, 'the label reads the version from the menu frame');
-  assert.match(ps, /"Cloak update " \+ sep \+ " " \+ updVer \+ " " \+ arrow \+ " install now"/);
-  assert.match(ps, /"Cloak update - up to date " \+ sep \+ " " \+ updVer/);
+  assert.match(ps, /"CredLoop update " \+ sep \+ " " \+ updVer \+ " " \+ arrow \+ " install now"/);
+  assert.match(ps, /"CredLoop update - up to date " \+ sep \+ " " \+ updVer/);
   assert.match(ps, /new ToolStripMenuItem\(updText\) \{ Enabled = updateStaged \}/, 'only a staged build enables the line');
   assert.match(ps, /upd\.Click \+= \(s, e\) => Emit\("update", null\)/, 'the click emits the update command');
 });

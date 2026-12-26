@@ -259,7 +259,7 @@ test('update pipeline 3: POST /admin/update/run answers 410 update_lane_closed a
     assert.equal(res.status, 410, `${scope} scope gets the closed lane`);
     const body = await res.json();
     assert.equal(body.error, 'update_lane_closed');
-    assert.match(body.hint, /Cloak Shield tray/, 'the answer points at the one-UAC tray path');
+    assert.match(body.hint, /CredLoop Shield tray/, 'the answer points at the one-UAC tray path');
   }
   assert.equal(fs.existsSync(path.join(dataDir, 'shield-cmd.json')), false,
     'the closed lane does not silently queue a shield command');

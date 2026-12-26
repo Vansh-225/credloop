@@ -17,7 +17,7 @@ const { SecretStore, dpapiWrap, dpapiUnwrap, storageModeLabel } = require('../cl
 const { AGENT_CATALOG } = require('../cloak-core/agentCatalog');
 const { Registry } = require('../cloak-core/registry');
 const { detectSecrets } = require('../cloak-core/detector');
-const { isReference } = require('../cloak-core/reference');
+const { isReference, REF_IN_TEXT_SOURCE } = require('../cloak-core/reference');
 const { resolveDataDir } = require('./datadir');
 const { BASE_URL_VARS, buildSessionEnv } = require('./sessionEnv');
 const { SURFACE_FILENAME } = require('../cloak-core/surfaceManifest');
@@ -346,7 +346,7 @@ async function liveSelfTest({ timeoutMs = 60000, startService } = {}) {
       return check('self-test', 'fail', 'The synthetic key reached the vendor unscrubbed',
         'Model traffic is NOT being protected. Do not use `cloak run` until this passes.');
     }
-    if (!/CLOAK_REF_OPENAI_[0-9a-f]{32}/.test(body)) return check('self-test', 'fail', 'Vendor did not receive a Cloak reference in place of the key');
+    if (![...body.matchAll(new RegExp(REF_IN_TEXT_SOURCE, 'g'))].some(match => match[1] === 'OPENAI')) return check('self-test', 'fail', 'Vendor did not receive a Cloak reference in place of the key');
     return check('self-test', 'ok', 'Live chain works: child got the base URLs, synthetic key was replaced before the vendor');
   } catch (e) {
     return check('self-test', 'fail', `Self-test could not run (${e.message})`);

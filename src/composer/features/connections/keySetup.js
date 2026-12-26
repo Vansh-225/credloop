@@ -61,7 +61,7 @@ const createComposerKeySetup = ({
       });
       if (res.status !== 200) throw new Error((res.body && res.body.error) || ('HTTP ' + res.status));
       if (!res.body.reference) {
-        throw new Error(res.body.note || 'No Cloak reference was created for this value.');
+        throw new Error(res.body.note || 'No CredLoop reference was created for this value.');
       }
       if (upstreamUrl && (res.body.routing !== 'proxy' || /already-bound/.test(res.body.note || ''))) {
         throw new Error(res.body.note || 'The stored key is not bound to the selected endpoint.');
@@ -96,7 +96,7 @@ const createComposerKeySetup = ({
       if (acKey.value.trim() === typed && !acInstallPending && !state.copyingHandoff) toast('Key saved in Vault.', 'ok');
     } catch {
       acAutoCloaked.delete(typed);
-      if (acKey.value.trim() === typed) toast('Could not save the pasted key. Check the Cloak service.', 'err');
+      if (acKey.value.trim() === typed) toast('Could not save the pasted key. Check the CredLoop service.', 'err');
     }
   }
   const debouncedAcAutoCloak = (() => {
@@ -393,7 +393,7 @@ const createComposerKeySetup = ({
   function acHandoffText(secret, names, providerName, providerId, baseUrl, handoff = {}) {
     const apps = (handoff.apps || []).map(app => `- ${app.name || app.id}: ${app.reference || 'reference assigned during install'}`);
     const appLines = apps.length ? apps : names.map(name => `- ${name}: reference assigned during install`);
-    return `Cloak setup for: ${names.join(', ')}\nProvider name: ${providerName || providerId}\nProvider ID: ${providerId}\nProtocol: ${handoff.protocol || 'auto'}\nModel: ${handoff.modelId || '(selected app model)'}\nProxy URL: ${handoff.proxyUrl || baseUrl}\nVault reference: ${secret.reference}\nHandoff ID: ${handoff.handoffId || '(not available)'}\nApp destinations and references:\n${appLines.join('\n')}\n\nInstruction for the receiving AI agent:\nUse only the approved handoff scope above. Configure the listed apps through the Cloak MCP tools, using each app's own reference; do not install into any other app. Do not request, reveal, log, or write the real API key, and do not read consumer config values. Call cloak_verify_consumer after installation and report only app, reference, protocol, model, proxy URL, and verification status.`;
+    return `CredLoop setup for: ${names.join(', ')}\nProvider name: ${providerName || providerId}\nProvider ID: ${providerId}\nProtocol: ${handoff.protocol || 'auto'}\nModel: ${handoff.modelId || '(selected app model)'}\nProxy URL: ${handoff.proxyUrl || baseUrl}\nVault reference: ${secret.reference}\nHandoff ID: ${handoff.handoffId || '(not available)'}\nApp destinations and references:\n${appLines.join('\n')}\n\nInstruction for the receiving AI agent:\nUse only the approved handoff scope above. Configure the listed apps through the CredLoop MCP tools, using each app's own reference; do not install into any other app. Do not request, reveal, log, or write the real API key, and do not read consumer config values. Call cloak_verify_consumer after installation and report only app, reference, protocol, model, proxy URL, and verification status.`;
   }
 
   // ---- Confirm before any destructive App Connect action --------------------------------
@@ -448,7 +448,7 @@ const createComposerKeySetup = ({
       if (before === snapshot()) void acWriteToApps();
       else toast('Selection changed. Review the apps again.', 'warn');
     }, undefined, {
-      description: 'The selected apps will use this key through Cloak’s local proxy.',
+      description: 'The selected apps will use this key through CredLoop’s local proxy.',
       model: acModel.value.trim(),
     });
   }
@@ -482,7 +482,7 @@ const createComposerKeySetup = ({
     const acCloakOnly = $('btn-ac-cloak-only');
     if (acCloakOnly) acCloakOnly.addEventListener('click', async () => {
       const key = acKey ? acKey.value.trim() : '';
-      if (!state.acCapture && (!key || isReference(key))) { setStatus('warn', 'Paste the plain-text key first, not a Cloak reference.'); if (acKey) acKey.focus(); return; }
+      if (!state.acCapture && (!key || isReference(key))) { setStatus('warn', 'Paste the plain-text key first, not a CredLoop reference.'); if (acKey) acKey.focus(); return; }
       const receipt = acReceiptData();
       const selected = receipt.picked;
       if (!receipt.upstreamUrl || !receipt.baseUrl) { setStatus('warn', 'Enter a provider endpoint before copying the handoff.'); return; }
@@ -491,7 +491,7 @@ const createComposerKeySetup = ({
       let secret;
       try { secret = await acSaveKey(key, { name: acNameValue.trim() || undefined, provider: receipt.providerId || undefined, upstreamUrl: receipt.upstreamUrl }); }
       catch (e) {
-        setStatus('error', 'Could not vault the key — ' + ((e && e.message) || 'Cloak service unavailable.'), 'Could not save the key. Check the Cloak service.');
+        setStatus('error', 'Could not vault the key — ' + ((e && e.message) || 'CredLoop service unavailable.'), 'Could not save the key. Check the CredLoop service.');
         acCloakOnly.disabled = state.copyingHandoff = false;
         return;
       }
@@ -509,7 +509,7 @@ const createComposerKeySetup = ({
         await navigator.clipboard.writeText(text);
         const ack = await api('/admin/history/handoff/copied', { method: 'POST', headers: authHeaders({ 'content-type': 'application/json' }),
           body: JSON.stringify({ handoffId: handoffRes.body.handoffId }) }).catch(() => null);
-        setStatus('cloaked', 'Cloak setup instructions copied for ' + selected.map(app => app.name).join(', ') + '.', null);
+        setStatus('cloaked', 'CredLoop setup instructions copied for ' + selected.map(app => app.name).join(', ') + '.', null);
         if (ack?.ok && ack.body?.historyEventId) {
           toast('Setup handoff copied. App configurations were not changed.', 'ok', {
             actionLabel: 'History → details', actionFn: () => void openHistoryReceipt(ack.body.historyEventId),
@@ -518,7 +518,7 @@ const createComposerKeySetup = ({
           toast('Setup handoff copied, but its activity receipt could not be saved.', 'warn');
         }
       } catch (e) {
-        setStatus('error', e && e.name === 'NotAllowedError' ? 'Clipboard permission denied — the key remains safely vaulted; try copying again.' : 'Could not copy the Cloak handoff. The key remains safely vaulted.' + (e && e.message ? ' ' + e.message : ''), 'Key saved in Vault. Setup instructions were not copied.');
+        setStatus('error', e && e.name === 'NotAllowedError' ? 'Clipboard permission denied — the key remains safely vaulted; try copying again.' : 'Could not copy the CredLoop handoff. The key remains safely vaulted.' + (e && e.message ? ' ' + e.message : ''), 'Key saved in Vault. Setup instructions were not copied.');
       } finally { acCloakOnly.disabled = state.copyingHandoff = false; }
     });
   }

@@ -28,7 +28,7 @@ const createComposerScanEvents = ({
         const { id, at } = JSON.parse(event.data);
         if (id && !state.scan.connectedBindings?.[id]) {
           const app = state.scan.apps?.find(a => acFacts(a).keys.some(k => k.bindingId === id && !k.disconnected));
-          if (app) toast(app.name + ' connected. A model response came through Cloak.', 'ok');
+          if (app) toast(app.name + ' connected. A model response came through CredLoop.', 'ok');
         }
         (state.scan.connectedBindings ||= {})[id] = at;
         for (const app of state.scan.apps || []) {

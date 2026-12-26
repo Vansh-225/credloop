@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { REF_PATTERN } = require('../reference');
+const { REF_PATTERN, hasReferencePrefix } = require('../reference');
 
 function sameUrlTarget(a, b) {
   try {
@@ -38,7 +38,7 @@ function maskOf(value) {
   const v = String(value === undefined || value === null ? '' : value);
   // a CLOAK_REF is a pointer, show it exactly as written in the app's config,
   // never masked or restyled. raw values keep the two-character mask (4.4).
-  if (v.startsWith('CLOAK_REF_')) return v;
+  if (REF_PATTERN.test(v)) return v;
   return v.length <= 6 ? MASK_BULLETS : `${v.slice(0, 2)}${MASK_BULLETS}`;
 }
 
@@ -191,7 +191,7 @@ function cloakEligibility(app, k, proxyUrl) {
 
 const serviceKeyMetadata = (value, secret) => ({
   valueId: keyIdOf(value, secret),
-  mask: REF_PATTERN.test(value) || !value.startsWith('CLOAK_REF_') ? maskOf(value) : MASK_BULLETS,
+  mask: REF_PATTERN.test(value) || !hasReferencePrefix(value) ? maskOf(value) : MASK_BULLETS,
 });
 
 module.exports = {

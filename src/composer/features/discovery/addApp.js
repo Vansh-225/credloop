@@ -37,8 +37,8 @@ const createComposerAddApp = ({
     const sub = document.createElement('p');
     sub.className = 'ac-modal-sub';
     sub.textContent = locateApp
-      ? 'Enter the config folder for ' + locateApp.name + ' and select which files Cloak may read.'
-      : 'Choose Scan directory to let Cloak read config files in this folder. Choose Add to remember the folder for future scans.';
+      ? 'Enter the config folder for ' + locateApp.name + ' and select which files CredLoop may read.'
+      : 'Choose Scan directory to let CredLoop read config files in this folder. Choose Add to remember the folder for future scans.';
 
     const drop = document.createElement('div');
     drop.className = 'ac-dropzone';
@@ -110,7 +110,7 @@ const createComposerAddApp = ({
         await loadMatrix();
         renderAppConnect();
       } catch {
-        setNote('Could not reach the Cloak service.', 'err');
+        setNote('Could not reach the CredLoop service.', 'err');
         if (confirm) confirm.disabled = false;
       } finally {
         adding = false;
@@ -148,7 +148,7 @@ const createComposerAddApp = ({
             : ' \u00b7 no provider pair');
         const write = document.createElement('span');
         write.className = 'ac-file-write ' + (f.writable ? 'can' : 'cant');
-        write.textContent = f.writable ? 'Cloak can write a key here' : 'cannot write a key here yet';
+        write.textContent = f.writable ? 'CredLoop can write a key here' : 'cannot write a key here yet';
         row.append(rel, facts, write);
         report.appendChild(row);
       }
@@ -205,7 +205,7 @@ const createComposerAddApp = ({
         const scope = selected();
         confirm.disabled = !scope;
         summary.textContent = scope
-          ? 'Cloak may read and remember these files if verification succeeds: ' + [...new Set([scope.catalogue, scope.keyFile, scope.endpointFile])].join(', ') + '.'
+          ? 'CredLoop may read and remember these files if verification succeeds: ' + [...new Set([scope.catalogue, scope.keyFile, scope.endpointFile])].join(', ') + '.'
           : 'Choose a catalogue and the files that contain the config for this app.';
       }
       layout.addEventListener('change', updateLayout);
@@ -255,7 +255,7 @@ const createComposerAddApp = ({
         else renderReport(res.body.report);
       } catch {
         report.textContent = '';
-        setNote('Could not reach the Cloak service.', 'err');
+        setNote('Could not reach the CredLoop service.', 'err');
       } finally {
         addBtn.disabled = false;
       }

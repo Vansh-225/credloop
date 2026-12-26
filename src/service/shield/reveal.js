@@ -43,7 +43,7 @@ function createShieldReveal({
       // SHIELD ONLY (P2 closed): the keyboard-verified tray dialog reports the human's answer.
       if (scope !== 'shield') {
         logger.security('confirm-ack-denied', { scope });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'Confirmations are granted only through the Cloak Shield tray dialog.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'Confirmations are granted only through the CredLoop Shield tray dialog.' });
       }
       // 4.5: the token is a readable file, not an identity. the ack must come from the pinned process.
       const ackIdentity = await confirmAckPeerVerdict(req);
@@ -53,7 +53,7 @@ function createShieldReveal({
         });
         return sendJson(res, 403, {
           error: ackIdentity.error,
-          hint: 'Confirmations are granted by the Cloak Shield process itself, not by a token holder.',
+          hint: 'Confirmations are granted by the CredLoop Shield process itself, not by a token holder.',
         });
       }
       const rb = await readBody(req, JSON_BODY_LIMIT);
@@ -83,7 +83,7 @@ function createShieldReveal({
       if (systemCardMode) { await settleKeySeekIdentity(req); strikeKeySeeker(req, 'retired-route-probe'); return sendJson(res, 404, { error: 'route_retired', hint: 'Dialog challenges are issued by the SYSTEM attest lane.' }); }
       if (scope !== 'shield') {
         logger.security('reveal-dialog-challenge-denied', { scope });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'Dialog challenges are issued only to the Cloak Shield.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'Dialog challenges are issued only to the CredLoop Shield.' });
       }
       const cb = await readBody(req, JSON_BODY_LIMIT);
       if (!cb.ok) return sendJson(res, 413, { error: 'body_too_large' });
@@ -103,7 +103,7 @@ function createShieldReveal({
       if (systemCardMode) { await settleKeySeekIdentity(req); strikeKeySeeker(req, 'retired-route-probe'); return sendJson(res, 404, { error: 'route_retired', hint: 'Dialog approvals are reported by the SYSTEM card over the attest pipe.' }); }
       if (scope !== 'shield') {
         logger.security('reveal-dialog-ack-denied', { scope });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'Only the Cloak Shield reports a completed confirm card.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'Only the CredLoop Shield reports a completed confirm card.' });
       }
       const db = await readBody(req, JSON_BODY_LIMIT);
       if (!db.ok) return sendJson(res, 413, { error: 'body_too_large' });
@@ -134,7 +134,7 @@ function createShieldReveal({
             // (`broker-free-at-boot` needs a different action from `broker-owned-elsewhere`),
             // and the fixed string threw that away, so the one failure the user can fix
             // themselves arrived as a generic "not by a token holder".
-            hint: verdict.hint || 'Dialog approvals are reported by the Cloak Shield process itself, not by a token holder.',
+            hint: verdict.hint || 'Dialog approvals are reported by the CredLoop Shield process itself, not by a token holder.',
           });
         }
         dialogProofState.challenges.delete(dp.proof);
@@ -152,7 +152,7 @@ function createShieldReveal({
       if (systemCardMode) { await settleKeySeekIdentity(req); strikeKeySeeker(req, 'retired-route-probe'); return sendJson(res, 404, { error: 'route_retired', hint: 'Reveal grants are minted by the SYSTEM attest lane.' }); }
       if (scope !== 'shield') {
         logger.security('reveal-grant-denied', { scope, viaPipe: !!req.viaPipe });
-        return sendJson(res, 403, { error: 'shield_only', hint: 'Reveal grants are issued by the Cloak Shield after the tray confirmation.' });
+        return sendJson(res, 403, { error: 'shield_only', hint: 'Reveal grants are issued by the CredLoop Shield after the tray confirmation.' });
       }
       if (req.viaPipe) {
         logger.security('reveal-grant-identity-denied', { reason: 'pipe-mint-retired' });
@@ -177,7 +177,7 @@ function createShieldReveal({
       if (!approval || Date.now() > approval.expiresAt) {
         if (approval) dialogProofState.approvals.delete(gp.credId);
         logger.security('reveal-grant-denied', { reason: 'no-dialog-approval', id: gp.credId.slice(0, 12) });
-        return sendJson(res, 403, { error: 'mint_requires_dialog', hint: 'Grant minting requires a completed Cloak Shield confirm card for this credential.' });
+        return sendJson(res, 403, { error: 'mint_requires_dialog', hint: 'Grant minting requires a completed CredLoop Shield confirm card for this credential.' });
       }
       dialogProofState.approvals.delete(gp.credId);
       if (!mintRevealFor(gp.credId, gp.grant)) return sendJson(res, 400, { error: 'invalid_grant' });
@@ -253,7 +253,7 @@ function createShieldReveal({
     if (req.method === 'POST' && url.pathname === '/admin/reveal/mode') {
       if (scope !== 'admin' && scope !== 'page' && scope !== 'shield') {
         logger.security('reveal-mode-denied', { scope });
-        return sendJson(res, 403, { error: 'admin_only', hint: 'Switching the reveal protection is an owner action — the Cloak Shield tray menu (Reveal protection) or the admin link.' });
+        return sendJson(res, 403, { error: 'admin_only', hint: 'Switching the reveal protection is an owner action — the CredLoop Shield tray menu (Reveal protection) or the admin link.' });
       }
       const rb = await readBody(req, JSON_BODY_LIMIT);
       if (!rb.ok) return sendJson(res, 413, { error: 'body_too_large' });
@@ -263,7 +263,7 @@ function createShieldReveal({
       if (mode !== 'decoy' && mode !== 'tray') return sendJson(res, 400, { error: 'invalid_mode', hint: "mode must be 'decoy' or 'tray'" });
       if (scope === 'page' && !consumeConfirmGrant('reveal-mode', { mode })) {
         issueConfirm('reveal-mode', { mode }, `Allow switching reveal protection to ${mode}?`);
-        return sendJson(res, 202, { status: 'pending', pending: true, detail: 'Confirm at the Cloak Shield tray dialog (Enter = allow), then try again.' });
+        return sendJson(res, 202, { status: 'pending', pending: true, detail: 'Confirm at the CredLoop Shield tray dialog (Enter = allow), then try again.' });
       }
       reveal.revealMode = mode;
       reveal.revealSessionActive = false; // a mode switch re-arms the human gate
@@ -283,7 +283,7 @@ function createShieldReveal({
         return sendJson(res, 400, { error: 'not_tray_mode', hint: 'The once-per-session confirm only applies in tray mode; decoy mode needs no confirm.' });
       }
       if (!shieldRunningNow()) {
-        return sendJson(res, 409, { error: 'shield_not_running', hint: 'Tray-confirm reveal needs the Cloak Shield running. Start the Shield, or switch the reveal protection to decoy mode in the Cloak Shield tray menu (Reveal protection).' });
+        return sendJson(res, 409, { error: 'shield_not_running', hint: 'Tray-confirm reveal needs the CredLoop Shield running. Start the Shield, or switch the reveal protection to decoy mode in the CredLoop Shield tray menu (Reveal protection).' });
       }
       if (!pendingConfirmAlive() || confirmation.pendingConfirm.kind !== 'reveal-session') issueConfirm('reveal-session', {}, 'Allow key reveals for this session?');
       return sendJson(res, 200, { ok: true, pending: true });
@@ -336,7 +336,7 @@ function createShieldReveal({
           noteKeySeek(req, 'reveal-probe');
         }
         logger.security('reveal-needs-broker', { id: id.slice(0, 12), scope });
-        return sendJson(res, 403, { error: 'reveal_needs_broker', hint: 'In tray mode real keys are revealed by the Cloak Shield broker - the tray will ask once (click Confirm), then the key appears. Switch Reveal protection to decoy mode for click-and-see.' });
+        return sendJson(res, 403, { error: 'reveal_needs_broker', hint: 'In tray mode real keys are revealed by the CredLoop Shield broker - the tray will ask once (click Confirm), then the key appears. Switch Reveal protection to decoy mode for click-and-see.' });
       }
       syncSecrets();
       let value;
@@ -370,7 +370,7 @@ function createShieldReveal({
       const plantParams = { providers: payload?.providers ?? null, count: payload?.count ?? null };
       if (scope !== 'admin' && !consumeConfirmGrant('decoys-plant', plantParams)) {
         issueConfirm('decoys-plant', plantParams, 'Allow planting new decoy fake tokens?');
-        return sendJson(res, 202, { status: 'pending', pending: true, detail: 'Confirm at the Cloak Shield tray dialog (Enter = allow), then try again.' });
+        return sendJson(res, 202, { status: 'pending', pending: true, detail: 'Confirm at the CredLoop Shield tray dialog (Enter = allow), then try again.' });
       }
       const current = registry.list().filter((r) => r.decoy).length;
       if (current >= 20) {
@@ -383,11 +383,11 @@ function createShieldReveal({
       if (scope !== 'admin' && scope !== 'shield') {
         if (scope !== 'page') {
           logger.security('decoys-rotate-denied', { scope });
-          return sendJson(res, 403, { error: 'admin_only', hint: 'Rotating decoys is an owner action — the Cloak Shield tray menu (Reveal protection) or the admin link.' });
+          return sendJson(res, 403, { error: 'admin_only', hint: 'Rotating decoys is an owner action — the CredLoop Shield tray menu (Reveal protection) or the admin link.' });
         }
         if (!consumeConfirmGrant('decoys-rotate', {})) {
           issueConfirm('decoys-rotate', {}, 'Allow rotating the decoy fake tokens?');
-          return sendJson(res, 202, { status: 'pending', pending: true, detail: 'Confirm at the Cloak Shield tray dialog (Enter = allow), then try again.' });
+          return sendJson(res, 202, { status: 'pending', pending: true, detail: 'Confirm at the CredLoop Shield tray dialog (Enter = allow), then try again.' });
         }
       }
       syncSecrets();

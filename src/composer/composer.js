@@ -117,12 +117,12 @@
 
   // ---- pure-logic (unit-tested; keep DOM-free) ----
 
-  // The key tag shown in a key cell: the reference without its CLOAK_REF_ wrapper.
+  // The key tag shown in a key cell: the reference without its reference prefix.
   // The reveal paths re-mask to THIS tag (audit: dataset.keyTag was never set, so a
   // panel switch re-masked a revealed cell to the literal CLOAK_REF_… string).
   function keyTagOf(reference) {
-    return typeof reference === 'string' && reference.startsWith('CLOAK_REF_')
-      ? reference.slice('CLOAK_REF_'.length)
+    return typeof reference === 'string'
+      ? reference.replace(/^(?:CLOAK_REF_|CREDLOOP-)/, '')
       : (reference || '');
   }
 
@@ -135,7 +135,7 @@
   function warnStripText(run) {
     // owner ask 2026-12-09: an auth-rejected reason is attributed in plain words so the
     // reader does not blame Cloak for a vendor refusal. the verdict string itself stays frozen.
-    const attributed = (r) => (/^auth-rejected/.test(r) ? `${r}, refused by the vendor, not by Cloak` : r);
+    const attributed = (r) => (/^auth-rejected/.test(r) ? `${r}, refused by the vendor, not by CredLoop` : r);
     const reasons = run && Array.isArray(run.reasons) && run.reasons.length
       ? [...new Set(run.reasons)].map(attributed)
       : ['not routable'];
@@ -265,7 +265,7 @@
     };
     if (k.overrideReason) return 'Repair unavailable: ' + (reasons[k.overrideReason] || 'This endpoint cannot be overridden.');
     return k.endpointSource === 'catalogue' && k.overrideSupported !== true
-      ? 'Repair unavailable: Cloak found the provider URL in the catalogue but could not find a setting to change it for this key.' : '';
+      ? 'Repair unavailable: CredLoop found the provider URL in the catalogue but could not find a setting to change it for this key.' : '';
   }
 
   // total key working: N counts strictly 'cloaked' keys. A drift
@@ -478,7 +478,7 @@
         'service-owner': 'Cannot verify the local process. Open Desktop under your account and retry.',
         'service-permission': 'Service access denied. Check your account and restart Desktop.',
         'service-unavailable': 'Local service unavailable. Open Desktop and retry.',
-        'service-api': 'The local service response was unsupported. Update Cloak and rescan.',
+        'service-api': 'The local service response was unsupported. Update CredLoop and rescan.',
         'service-limit': 'The service response exceeded the scan size limit.',
         'service-changed': 'The service changed during verification. Rescan apps.',
         'config-changed': 'Configuration changed. Rescan apps.',
@@ -538,7 +538,7 @@
         const protocol = route.protocol === 'openai' ? 'OpenAI' : route.protocol === 'anthropic' ? 'Anthropic' : 'protocol unknown';
         const mode = modeLabels[route.apiMode] || 'mode unknown';
         const source = sourceLabels[route.endpointSource] || 'source not reported';
-        const support = route.support === 'supported' ? 'Cloak protocol supported' : 'Unsupported';
+        const support = route.support === 'supported' ? 'CredLoop protocol supported' : 'Unsupported';
         lines.push(`  ${support} · ${protocol} ${mode} · model ${route.model || 'not reported'} · endpoint ${route.endpoint || 'not reported'} · ${source}`);
       }
       if (provider.omittedRoutes > 0) lines.push(`  ${provider.omittedRoutes} more routes not shown.`);
@@ -843,7 +843,7 @@
   function updateRefusalText(status, body) {
     const hint = body && typeof body === 'object' && typeof body.hint === 'string' ? body.hint.trim() : '';
     const error = body && typeof body === 'object' ? body.error : '';
-    if (error === 'shield_not_connected') return 'Cloak Shield is not connected. Open its tray menu and choose Cloak update.';
+    if (error === 'shield_not_connected') return 'CredLoop Shield is not connected. Open its tray menu and choose CredLoop update.';
     if (hint) return hint;
     if (error === 'update_in_progress') return 'An update is already running.';
     if (error === 'update_failed') return 'The update failed. The previous build is still running.';
@@ -852,12 +852,12 @@
 
   function updateFailureText(error) {
     if (error?.message === 'install-cancelled') return 'Update cancelled. Click Update when you’re ready to allow the Windows prompt.';
-    if (error?.message === 'install-failed') return 'Cloak could not install the update. Check the Shield notification for details.';
-    if (error?.message === 'install-unanswered') return 'Shield did not confirm the request. Check that Cloak Shield is running, then try again.';
+    if (error?.message === 'install-failed') return 'CredLoop could not install the update. Check the Shield notification for details.';
+    if (error?.message === 'install-unanswered') return 'Shield did not confirm the request. Check that CredLoop Shield is running, then try again.';
     if (error && error.message === 'install-timeout') {
-      return 'The update has not been confirmed after 3 minutes. Check the Windows permission prompt and the Cloak Shield tray before trying again.';
+      return 'The update has not been confirmed after 3 minutes. Check the Windows permission prompt and the CredLoop Shield tray before trying again.';
     }
-    return 'The update could not be started. Check that Cloak Shield is running, then try again.';
+    return 'The update could not be started. Check that CredLoop Shield is running, then try again.';
   }
 
   function resolveHistoryTarget(activity, apps, credentials) {
@@ -909,12 +909,12 @@
     let copy = '';
     if (stateName === 'error') {
       copy = text === 'no capability'
-        ? 'This page has no capability for this boot — open Cloak with the "Cloak" desktop shortcut. Secret storage is unavailable.'
-        : 'Cloak service is unreachable — composer actions are paused until it returns.';
+        ? 'This page has no capability for this boot — open CredLoop with the "Cloak" desktop shortcut. Secret storage is unavailable.'
+        : 'CredLoop service is unreachable — composer actions are paused until it returns.';
     } else if (stateName === 'checking') {
-      copy = 'Connecting to the Cloak service…';
+      copy = 'Connecting to the CredLoop service…';
     } else if (stateName === 'restarting') {
-      copy = 'Restarting the Cloak service…';
+      copy = 'Restarting the CredLoop service…';
     }
     const blocked = stateName === 'error' || stateName === 'checking' || stateName === 'restarting';
     b.classList.toggle('hidden', !copy);
@@ -986,11 +986,11 @@
     if (state.welcomed) return;
     state.welcomed = true;
     if (body.storageMode === 'weak-fallback') {
-      toast('Welcome to Cloak. Windows protection is unavailable. Review Vault storage before adding keys.', 'warn');
+      toast('Welcome to CredLoop. Windows protection is unavailable. Review Vault storage before adding keys.', 'warn');
     } else {
       toast(body.shieldCapture && state.acCapture
-        ? 'Welcome to Cloak. Your Shield key is ready in Cloak Keys.'
-        : 'Welcome to Cloak. Your dashboard is ready.', 'ok');
+        ? 'Welcome to CredLoop. Your Shield key is ready in Cloak Keys.'
+        : 'Welcome to CredLoop. Your dashboard is ready.', 'ok');
     }
   }
 
@@ -1036,7 +1036,7 @@
       try { await fetchStatus(); return; } catch (e) {
         if (e.status !== 401 && e.status !== 403) {
           setService('error', 'cloak service unreachable');
-          setStatus('error', 'Cloak service unreachable — secret storage and verified sending are unavailable. The page will retry with its existing token.');
+          setStatus('error', 'CredLoop service unreachable — secret storage and verified sending are unavailable. The page will retry with its existing token.');
           return;
         }
       }
@@ -1046,7 +1046,7 @@
     await loadClientToken();
     if (!state.apiToken) {
       setService('error', 'service unreachable');
-      setStatus('error', 'Cloak service unreachable — the page-token handshake failed. Secret storage is unavailable.');
+      setStatus('error', 'CredLoop service unreachable — the page-token handshake failed. Secret storage is unavailable.');
       return;
     }
     loadVersion(); // security-v2: the re-handshake path must refresh the pill too
@@ -1054,7 +1054,7 @@
       await fetchStatus();
     } catch {
       setService('error', 'cloak service unreachable');
-      setStatus('error', 'Cloak service unreachable — secret storage and verified sending are unavailable.');
+      setStatus('error', 'CredLoop service unreachable — secret storage and verified sending are unavailable.');
     }
   }
 
@@ -1201,7 +1201,7 @@
   });
 
   function showNeedsAdminHint(action, level = 'warn') {
-    const msg = `Open Cloak as administrator to ${action}.`;
+    const msg = `Open CredLoop as administrator to ${action}.`;
     toast(msg, level);
     return msg;
   }

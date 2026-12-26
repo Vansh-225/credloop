@@ -5,7 +5,7 @@
 // uncertain value is protected or asked about, never passed.
 
 const { detectSecrets } = require('./detector');
-const { isReference } = require('./reference');
+const { parseReference } = require('./reference');
 
 const PUBLIC_FORMATS = [
   { re: /^pk_(?:live|test)_[A-Za-z0-9]{10,}$/, provider: 'stripe', note: 'Stripe publishable key - designed for client-side code' },
@@ -31,7 +31,8 @@ const SECRET_NAME_RE = /(?:SECRET|PRIVATE|SERVICE_ROLE|PASSWORD|TOKEN|KEY|CREDEN
 function classOf(value, { name = null } = {}) {
   if (typeof value !== 'string' || value.length === 0) return null;
 
-  if (isReference(value)) return { provider: parseRefProvider(value), class: 'ref', publicByDesign: false, confidence: 'high', note: 'Cloak reference - route through the Cloak proxy, never a provider directly' };
+  const ref = parseReference(value);
+  if (ref) return { provider: ref.provider, class: 'ref', publicByDesign: false, confidence: 'high', note: 'CredLoop reference - route through the CredLoop proxy, never a provider directly' };
 
   for (const f of PUBLIC_FORMATS) {
     if (f.re.test(value)) {
@@ -82,11 +83,6 @@ function classOf(value, { name = null } = {}) {
     return { provider: 'generic', class: 'unknown', publicByDesign: false, confidence: 'low', note: 'Unknown 40+ char mixed token - protect or ask the owner (never pass silently)' };
   }
   return { provider: 'generic', class: 'unknown', publicByDesign: false, confidence: 'low', note: 'Unrecognized token' };
-}
-
-function parseRefProvider(ref) {
-  const m = /^CLOAK_REF_([A-Z0-9]{1,24})_/.exec(ref);
-  return m ? m[1] : 'GENERIC';
 }
 
 module.exports = { classOf };

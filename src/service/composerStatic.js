@@ -39,6 +39,7 @@ const STATIC_FILES = {
   '/features/vault/rows.js': ['features/vault/rows.js', 'text/javascript; charset=utf-8'],
   '/features/vault/index.js': ['features/vault/index.js', 'text/javascript; charset=utf-8'],
   '/style.css': [readComposerStyles, 'text/css; charset=utf-8'],
+  '/credloop.png': ['credloop.png', 'image/png'],
   '/icon.png': ['icon.png', 'image/png'],
   // the LOAK wordmark's typeface is self-hosted (OFL, see assets/OFL.txt)
   '/docs': ['docs/index.html', 'text/html; charset=utf-8'],
@@ -65,7 +66,7 @@ function handleComposerStatic(req, res, url, sendJson) {
     if (isFile && asset.startsWith('docs/') && asset.endsWith('.html')) {
       const dashboard = fs.readFileSync(path.join(COMPOSER_DIR, 'index.html'), 'utf8');
       const word = dashboard.match(/<h1 class="brand-word"[^>]*>([\s\S]*?)<\/h1>/);
-      if (word) content = Buffer.from(content.toString().replace('<span class="doc-word">Cloak</span>', () =>
+      if (word) content = Buffer.from(content.toString().replace('<span class="doc-word">CredLoop</span>', () =>
         '<span class="doc-word">' + word[1] + '</span>'));
     }
     res.writeHead(200, {

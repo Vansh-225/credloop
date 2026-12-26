@@ -90,7 +90,7 @@ async function startShield({ dataDir, quiet = false, storeOptions = {}, helperFa
       return true;
     } catch (e) {
       logger.security('shield-restart-after-update-failed', { message: String((e && e.message) || e).slice(0, 120) });
-      console.error('Cloak Shield: the new build is installed but the Shield could not restart itself. Start it from the dashboard.');
+      console.error('CredLoop Shield: the new build is installed but the Shield could not restart itself. Start it from the dashboard.');
       return false;
     }
   };
@@ -99,8 +99,8 @@ async function startShield({ dataDir, quiet = false, storeOptions = {}, helperFa
     if (stopped) return;
     const stderr = info && info.stderr ? String(info.stderr).slice(0, 400) : null;
     logger.security('shield-helper-exited', { code: info && info.code, stderr });
-    console.error('Cloak Shield: the clipboard helper stopped. Your clipboard is NOT protected.');
-    if (stderr) console.error('Cloak Shield helper stderr: ' + stderr);
+    console.error('CredLoop Shield: the clipboard helper stopped. Your clipboard is NOT protected.');
+    if (stderr) console.error('CredLoop Shield helper stderr: ' + stderr);
     stop(1);
   });
   helper.on('quit', () => stop(0));

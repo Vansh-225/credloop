@@ -21,6 +21,7 @@ const paths = [
   /^\.github\/.+\.(?:md|yml)$/,
 ];
 const images = new Map([
+  ["src/composer/credloop.png", "aa44fd83245e868303b5436c409f4c90777460da"],
   [
     "assets/cloak-shield.ico",
     "d6547532d3797b2d5cfc2ed59d3889997fb97832"

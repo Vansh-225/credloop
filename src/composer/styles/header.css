@@ -1,21 +1,13 @@
 
-/* ---- 2. header brand: LOAK cut into the tray, thin terracotta version card -- */
-/* ---- 2b. C·L·O·A·K lockup: L·O·A·K are SVG glyphs drawn from the icon's own
-   construction — no font. Engraved by the same gradient pair
-   the version pill carries; gold dots echo the icon. Height 30px keeps the
-   image-3 optical size (between the 34px tile and the C's inner glyph). */
+/* CredLoop uses a 100-unit grid, 17-unit strokes and 14.5-unit gaps. */
 /* icon png is a 256px canvas with ~24px transparent padding per side: at the 34px chip the
    gold tile reads 27.6px and its right ink edge sits ~3.2px inside the box, so the CSS gap
    (3.6px, shared with the version pill) minus that padding gives the 3.6px ink rhythm */
 .brand { gap: 3.6px; }
 .brand-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .brand-word { display: inline-flex; margin: 0; }
-/* height 25px: “smaller a bit” from the 30px state — letters now sit below the visible gold
-   tile (27.6px inside the 34px chip; the png is a 256px canvas with ~24px transparent padding
-   per side). margin-left -3.3px folds the png’s 3.19px right padding AND the viewBox -0.5 lead
-   into the 3.6px chip gap, so icon→dot1 ink gap = the 14.5em (3.6px) letter gaps.
-   Verifier-measured: all seven dot↔letter gaps 3.625px; icon→dot1 3.61px with this margin. */
-.brand-glyphs { height: 25px; width: auto; display: block; margin-left: -3.3px; }
+/* Preserve the gold tile and its optical alignment. */
+.brand-glyphs { height: 23px; width: auto; display: block; margin-left: -3.3px; }
 /* half-width: the letters fade and collapse, the C tile and version pill stay */
 .brand-glyphs { transition: opacity .25s ease, max-width .25s ease, margin-left .25s ease; }
 .brand-glyphs path { fill: url(#bgEngraveDark); }
@@ -43,8 +35,12 @@ html[data-theme="dark"] .brand-glyphs .brand-ghost { fill: var(--brand-word-colo
 html[data-theme="dark"] .brand-glyphs .brand-ghost-a { opacity: 0.38; transform: translate(-0.9px, -0.55px); }
 html[data-theme="dark"] .brand-glyphs .brand-ghost-b { opacity: 0.3; transform: translate(0.9px, 0.55px); }
 html[data-theme="light"] .brand-glyphs .brand-ghost { display: none; }
+/* Reserve space for the version label before the compact navigation takes over. */
+@media (min-width: 1011px) and (max-width: 1370px) {
+  header .brand-glyphs { display: none; }
+}
 @media (max-width: 1010px) {
-  .brand-glyphs { opacity: 0; max-width: 0; margin-left: 0; overflow: hidden; }
+  header .brand-glyphs { opacity: 0; max-width: 0; margin-left: 0; overflow: hidden; }
   /* the rail folds into the compact pill; the peek is desktop-only */
   #tabs { display: none; }
   .nav-compact { display: inline-flex; }
@@ -191,3 +187,22 @@ html[data-theme="light"] .brand-glyphs .brand-ghost { display: none; }
 }
 .hero-title { visibility: hidden; position: absolute; pointer-events: none; }
 .hero > div:empty { display: none; }
+
+.footer-brand {
+  display: inline-block;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 4px;
+  padding-block: 3px;
+}
+.footer-brand svg {
+  width: 1.12em;
+  height: .56em;
+  margin-inline: .055em;
+  vertical-align: baseline;
+  fill: currentColor;
+}
+.footer-brand:hover, .footer-brand:focus-visible {
+  outline: 1px solid var(--accent-text);
+  outline-offset: 3px;
+}

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playground · Cloak docs</title>
+<title>Playground · CredLoop docs</title>
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
 <div class="doc-shell">
 <header class="doc-top">
-  <a class="doc-brand" href="index.html" aria-label="Cloak"><img src="/icon.png?v=2" width="34" height="34" alt=""><span class="doc-word">Cloak</span></a>
+  <a class="doc-brand" href="index.html" aria-label="CredLoop"><img src="/icon.png?v=2" width="34" height="34" alt=""><span class="doc-word">CredLoop</span></a>
   <nav class="doc-nav" aria-label="Documentation">
     <a href="index.html">Overview</a>
     <a href="start.html">Start here</a>
@@ -39,22 +39,22 @@
   <h2 id="guide">Follow one key from setup to removal</h2>
   <p>Open any question to inspect an example. These explanations make no changes.</p>
   <details class="walkthrough"><summary>Where is my API key stored?</summary>
-    <p>Before protection, a key may be in an app file or its local credential service. After a successful replacement, Cloak keeps the secret in its encrypted local Vault. Other copies can remain in backups, clipboard history or other profiles.</p>
+    <p>Before protection, a key may be in an app file or its local credential service. After a successful replacement, CredLoop keeps the secret in its encrypted local Vault. Other copies can remain in backups, clipboard history or other profiles.</p>
     <p>Check the app and provider in Vault. Compare the source and endpoint with <a href="#statuses">Demo D</a>. You can check the reference without revealing a key.</p>
   </details>
   <details class="walkthrough"><summary>What can my AI app see?</summary>
-    <p>For a protected connection the configured key becomes a reference such as <code>CLOAK_REF_EXAMPLE</code>. The app can use that connection. Treat the reference as sensitive. Cloak cannot erase a key already pasted into a prompt.</p>
+    <p>For a protected connection the configured key becomes a reference such as <code>CLOAK_REF_EXAMPLE</code>. The app can use that connection. Treat the reference as sensitive. CredLoop cannot erase a key already pasted into a prompt.</p>
     <p>Compare Exposed and Protected in <a href="#statuses">Demo D</a>. To try a sample swap with your clipboard, read <a href="#swap">Demo A</a> first.</p>
   </details>
   <details class="walkthrough"><summary>Where does a request go?</summary>
-    <p>AI app &rarr; local Cloak proxy &rarr; approved provider. The proxy checks the destination and adds the real credential for the upstream request. The provider receives the request content.</p>
+    <p>AI app &rarr; local CredLoop proxy &rarr; approved provider. The proxy checks the destination and adds the real credential for the upstream request. The provider receives the request content.</p>
     <p>After a model response, compare the app, destination and result in <a href="#history">History</a>. A saved setting or <a href="#test">connection test</a> alone cannot confirm a model response.</p>
   </details>
   <details class="walkthrough"><summary>What if the key or endpoint changes?</summary>
     <p>Choose an out-of-sync example in <a href="#statuses">Demo D</a>. A real endpoint paired with a reference can send the reference to the wrong place. Pause requests, check the intended provider and rescan. Review Repair in Vault before applying changes. If the secret is missing, locate the original or replace it at the provider.</p>
   </details>
-  <details class="walkthrough"><summary>Can I stop using Cloak and keep my apps working?</summary>
-    <p>For imported connections, Disconnect can restore a readable key and endpoint. For a provider installed from Cloak it pauses the connection. Setup removal restores a direct connection in the same slot after confirmation.</p>
+  <details class="walkthrough"><summary>Can I stop using CredLoop and keep my apps working?</summary>
+    <p>For imported connections, Disconnect can restore a readable key and endpoint. For a provider installed from CredLoop it pauses the connection. Setup removal restores a direct connection in the same slot after confirmation.</p>
     <p>Keep Vault until every app works independently. If restoration fails, check History and preserve backups. Follow <a href="start.html#remove">Removal and recovery</a> before stopping the service.</p>
   </details>
 </section>
@@ -63,7 +63,7 @@
   <h2 id="swap-title">Demo A: See the swap</h2>
   <p class="demo-claim">Live clipboard and Vault · The local swap returns a reference. Only Shield can replace the clipboard automatically.</p>
   <div class="demo-body">
-    <p>This replaces your current clipboard contents with a fixed example. Cloak tries to remove an entry created by this demo. An existing entry or one created separately by Shield stays in your Vault.</p>
+    <p>This replaces your current clipboard contents with a fixed example. CredLoop tries to remove an entry created by this demo. An existing entry or one created separately by Shield stays in your Vault.</p>
     <div class="demo-controls">
       <label for="swap-input">Sample key</label>
       <input class="demo-picker" id="swap-input" type="text" value="sk-demo-4f8a9c2e7b1d6a3f" readonly autocomplete="off">
@@ -132,7 +132,7 @@
 
 <footer class="doc-foot">
   <p>Deleting a credential locally does not revoke it at the provider. Revoke keys in the provider console.</p>
-  <p>Served locally by your Cloak service. The Playground calls your local Cloak service.</p>
+  <p>Served locally by your CredLoop service. The Playground calls your local CredLoop service.</p>
   <p>Last validated 2026-12-03.</p>
 </footer>
 </div>

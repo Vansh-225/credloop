@@ -76,11 +76,11 @@ const createComposerVaultReveal = ({
         body: JSON.stringify({}),
       });
     } catch {
-      toast('Reveal failed — the Cloak service is unreachable.', 'err');
+      toast('Reveal failed — the CredLoop service is unreachable.', 'err');
       return null;
     }
     if (res.status === 403 && res.body?.error === 'reveal_requires_shield') {
-      toast(`Reveal needs the Cloak Shield running (tray-confirm mode). ${res.body.hint || ''}`.trim(), 'err');
+      toast(`Reveal needs the CredLoop Shield running (tray-confirm mode). ${res.body.hint || ''}`.trim(), 'err');
       return null;
     }
     // Protection core step 4: a REAL key never crosses TCP to
@@ -88,7 +88,7 @@ const createComposerVaultReveal = ({
     // Enter, once per session) is the human gate. The broker fetched the key from the
     // service over the secret pipe.
     if (res.status === 403 && res.body?.error === 'reveal_needs_broker') {
-      toast('Real keys are revealed by the Cloak Shield broker — the tray will ask once (click Confirm)…', 'warn');
+      toast('Real keys are revealed by the CredLoop Shield broker — the tray will ask once (click Confirm)…', 'warn');
       try {
         // The broker needs this page's handshake ticket (audit 2026-11-23). A stale ticket
         // (service restarted since the tab loaded) self-heals: one re-handshake, one retry,
@@ -120,7 +120,7 @@ const createComposerVaultReveal = ({
           return null;
         }
         if (bb.error === 'vault_unavailable' || bb.error === 'attest_unavailable') {
-          toast('The Cloak Shield could not reach the service — toggle the Shield off and on once, then reveal again.', 'warn');
+          toast('The CredLoop Shield could not reach the service — toggle the Shield off and on once, then reveal again.', 'warn');
           return null;
         }
         if (br.status === 403) { toast('The reveal was refused at the Shield — nothing was shown.', 'err'); return null; }
@@ -128,7 +128,7 @@ const createComposerVaultReveal = ({
         return null;
       } catch (e) {
         if (e && e.name === 'TimeoutError') toast('The tray confirm window timed out — nothing was revealed.', 'warn');
-        else toast('The Cloak Shield broker is not running — start the Shield, then reveal again.', 'err');
+        else toast('The CredLoop Shield broker is not running — start the Shield, then reveal again.', 'err');
         return null;
       }
     }

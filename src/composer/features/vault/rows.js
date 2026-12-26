@@ -19,7 +19,7 @@ const createComposerVaultRows = ({
 
   function docButton(label) {
     const b = mkBtn(label, 'doc-link', () => { window.location.href = '/docs/how-it-works.html#drift'; },
-      'Open the Cloak docs on URL drift');
+      'Open the CredLoop docs on URL drift');
     return b;
   }
 
@@ -333,7 +333,7 @@ const createComposerVaultRows = ({
     mask.textContent = k.mask || '(unknown)';
     keyCell.appendChild(mask);
     keyCell.title = k.reference
-      ? `Cloak reference: ${k.reference}`
+      ? `CredLoop reference: ${k.reference}`
       : k.source === 'service' ? 'Active key in the local service' : 'Raw key found in this app\'s config';
     if (k.provenance) {
       const prov = document.createElement('div');

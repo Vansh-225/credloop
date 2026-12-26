@@ -10,7 +10,7 @@ const path = require('node:path');
 const os = require('node:os');
 const readline = require('node:readline');
 const { detectSecrets } = require('../cloak-core/detector');
-const { REF_PATTERN } = require('../cloak-core/reference');
+const { REF_IN_TEXT_SOURCE } = require('../cloak-core/reference');
 const { setBackupKeyProvider, takeBackup } = require('../cloak-core/appInventory');
 const { MAX_FILE_BYTES } = require('../cloak-core/agentDiscovery'); // the scan's size gate, one copy for every reader
 const { SecretStore } = require('../cloak-core/store');
@@ -20,7 +20,7 @@ const { detectVaultMode } = require('../cloak-core/vault/mode');
 
 // canonical grammar lives in reference.js; the anchors are stripped so the same shape matches inside a
 // file body. scan.js must never diverge from it.
-const REF_IN_TEXT = new RegExp(REF_PATTERN.source.replace(/^\^/, '').replace(/\$$/, ''), 'g');
+const REF_IN_TEXT = new RegExp(REF_IN_TEXT_SOURCE, 'g');
 
 const SCAN_EXTENSIONS = new Set(['env', '.env', '.env.local', '.env.development', '.env.production', '.env.test']);
 const PROFILE_FILES = ['.bashrc', '.zshrc', '.bash_profile', '.profile', '.npmrc', '.pypirc', '.gitconfig'];

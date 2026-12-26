@@ -22,7 +22,7 @@ const createComposerVaultActions = ({
       const names = (state.scan?.apps || []).filter(app => acFacts(app).keys.some(k => targets.includes(k.targetId))).map(app => app.name);
       const accepted = await new Promise(resolve => askConfirm([
         'Cloak ' + targets.length + (targets.length === 1 ? ' key in ' : ' keys in ') + names.join(', ') + '?',
-        'Keys → Vault references', 'Endpoints → Cloak proxy',
+        'Keys → Vault references', 'Endpoints → CredLoop proxy',
         'Undo supported file changes in Settings within 10 minutes in this tab.',
       ].join('\n'), () => resolve(true), () => resolve(false)));
       if (accepted) await runCloakAllRequest(targets);
@@ -107,14 +107,14 @@ const createComposerVaultActions = ({
         ? 'The reference has no key in Vault. Enter the original key again in ' + app.name + ', then rescan and choose Cloak key.'
         : k.kind === 'ref' && !k.baseUrl && k.refUrl
           ? 'Set the endpoint in ' + app.name + ' to ' + k.refUrl + ', then rescan.'
-          : (fixUnavailableReason(k) || 'Cloak could not verify a unique key and endpoint.') +
+          : (fixUnavailableReason(k) || 'CredLoop could not verify a unique key and endpoint.') +
           ' Check the provider settings in ' + app.name + (app.deepScanAvailable ? ' and run Deep Scan.' : ' and rescan.');
       askConfirm(why + ' No settings changed.', () => {});
       $('btn-ac-confirm').textContent = 'Got it';
       return;
     }
     return askConfirm('Repair ' + (k.providerName || k.provider || 'this provider') +
-      ' in ' + (row.dataset.app || 'this app') + '? Cloak will restore the saved Vault endpoint and reference in this configuration.',
+      ' in ' + (row.dataset.app || 'this app') + '? CredLoop will restore the saved Vault endpoint and reference in this configuration.',
       () => void runFix(k, row, connSlot, null));
   }
 
@@ -128,7 +128,7 @@ const createComposerVaultActions = ({
     const wrap = document.createElement('div');
     wrap.className = 'refresh-box fix-box';
     const note = document.createElement('p');
-    note.textContent = 'Enter the API base URL for this key. Cloak checks the destination before saving. A successful model call confirms the connection.';
+    note.textContent = 'Enter the API base URL for this key. CredLoop checks the destination before saving. A successful model call confirms the connection.';
     const input = document.createElement('input');
     input.type = 'url';
     input.placeholder = 'https://api.vendor.io';
@@ -204,7 +204,7 @@ const createComposerVaultActions = ({
         const okTest = !b.test || b.test.verdict === 'working' || b.test.verdict === 'reachable';
         const reloadHint = payload.app === 'hermes' ? ' Restart Hermes and start a new chat to use the saved endpoint.' : '';
         toast(`Repair (${k.mask}): configuration saved.` + reloadHint +
-          (b.fixHint ? ' ' + b.fixHint : b.test ? ` Cloak probe: ${b.test.verdict}.` : ''), okTest && !b.fixHint ? 'ok' : 'warn', toastHistoryAction(res.body?.historyEventId));
+          (b.fixHint ? ' ' + b.fixHint : b.test ? ` CredLoop probe: ${b.test.verdict}.` : ''), okTest && !b.fixHint ? 'ok' : 'warn', toastHistoryAction(res.body?.historyEventId));
       } else if (b.status === 'failed') {
         toast(`Repair (${k.mask}) failed: ${b.reason || 'unknown reason'}. Check History before retrying.` +
           (b.fixHint ? ` ${b.fixHint}` : ''), 'err', toastHistoryAction(res.body?.historyEventId));
@@ -215,7 +215,7 @@ const createComposerVaultActions = ({
       await refreshVaultActionScan(b.scan);
       return b.status === 'cloaked';
     } catch {
-      toast(`Repair (${k.mask}) failed — the Cloak service is unreachable. Rescan to check the key.`, 'err');
+      toast(`Repair (${k.mask}) failed — the CredLoop service is unreachable. Rescan to check the key.`, 'err');
     } finally {
       // Every exit path (429/403/non-200/throw) must kill the chip; success re-renders the
       // matrix, which detaches it, so a still-attached chip means an early return happened.
@@ -274,7 +274,7 @@ const createComposerVaultActions = ({
       if (otherSkips > 0) bits.push(`${otherSkips} skipped`);
       toast(`Repair: ` + bits.join(' · '), s.failed ? 'err' : (s.success ? 'ok' : 'warn'), toastHistoryAction(res.body?.historyEventId));
     } catch {
-      toast('Repair failed — the Cloak service is unreachable.', 'err');
+      toast('Repair failed — the CredLoop service is unreachable.', 'err');
     } finally {
       for (const btn of btns) { delete btn.dataset.busy; btn.disabled = false; }
       updateActionButtons();

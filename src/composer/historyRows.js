@@ -189,7 +189,7 @@ const createHistoryRows = ({
     detail.className = 'hist-detail' + (hist.expanded.has(ev.id) ? '' : ' hidden');
     const rows = [ ['Time', ev.ts], ['Activity', a.type || 'Legacy event'], ['Action', e.action || a.action],
       ['Actor', a.actor], ['Target app', a.appName || a.appId], ['Configured app', q.bindingAppId], ['Binding', q.bindingId || a.bindingId],
-      ['Observed caller', q.probe ? 'Cloak probe' : q.caller?.state === 'verified' ? q.caller.appName : (ev.kind === 'proxy-request' ? 'Unknown app' : null)],
+      ['Observed caller', q.probe ? 'CredLoop probe' : q.caller?.state === 'verified' ? q.caller.appName : (ev.kind === 'proxy-request' ? 'Unknown app' : null)],
       ['Caller evidence', q.caller?.evidence || q.caller?.reason], ['Identity update', q.enriched ? 'Linked after the request was recorded' : null],
       ['HTTP status', q.status],
       ['Requests using this key at dispatch (including this request)', q.concurrentAtStart],
@@ -203,8 +203,8 @@ const createHistoryRows = ({
         q.deliveryOutcome === 'interrupted' ? 'Check the app connection and retry.' : null],
       ['Upstream headers', Number.isFinite(q.upstreamHeadersMs) ? `${q.upstreamHeadersMs} ms` : null],
       ['First byte from upstream', Number.isFinite(q.upstreamFirstByteMs) ? `${q.upstreamFirstByteMs} ms` : null],
-      ['First byte sent by Cloak', Number.isFinite(q.firstForwardedByteMs) ? `${q.firstForwardedByteMs} ms` : null],
-      ['Total time in Cloak', Number.isFinite(q.totalMs) ? `${q.totalMs} ms` : null], ['Response source', q.responseSource || (ev.kind === 'proxy-request' ? 'Unknown (older event)' : null)],
+      ['First byte sent by CredLoop', Number.isFinite(q.firstForwardedByteMs) ? `${q.firstForwardedByteMs} ms` : null],
+      ['Total time in CredLoop', Number.isFinite(q.totalMs) ? `${q.totalMs} ms` : null], ['Response source', q.responseSource || (ev.kind === 'proxy-request' ? 'Unknown (older event)' : null)],
       ['Delivery', q.deliveryOutcome || (ev.kind === 'proxy-request' ? 'Not recorded' : null)], ['Request', q.method ? `${q.method} ${q.path || ''}` : null],
       ['Destination', q.destination], ['Result', e.result || e.verdict], ['Configuration', e.configuration], ['Reason', e.reason || q.reason],
       ['Operation', a.operationId], ['Credential record', a.credentialId || q.credentialId], ['Key record', a.keyId] ];
@@ -274,7 +274,7 @@ const createHistoryRows = ({
       const failed = e.verdict === 'fail' || e.verdict === 'failed';
       const { item, bubble } = histItem(failed ? 'hist-red' : attention ? 'hist-amber' : e.verdict === 'success' ? 'hist-green' : '', ev.ts);
       const line = document.createElement('div'); line.className = 'hist-line';
-      const labels = { cloak: 'Key saved in Cloak', 'credential-created': 'Key added to Cloak', 'handoff-created': 'Setup instructions prepared', 'handoff-copied': 'Setup handoff copied', install: 'Install configuration', fix: 'Repair configuration', 'fix-all': 'Repair configurations', 'cloak-all': 'Protect configurations', 'connection-test': 'Connection check by Cloak', pair: 'Pair provider', rotate: 'Rotate key', delete: 'Delete credential', uncloak: 'Restore configuration', disconnect: 'Key disconnect', reconnect: 'Reconnect key', 'remove-provider': 'Delete from app', 'quick-scan': 'Quick Scan', 'deep-scan': 'Deep Scan', diagnostics: 'Diagnostics', 'shield-toggle': 'Shield setting', 'service-restart': 'Service restart' };
+      const labels = { cloak: 'Key saved in CredLoop', 'credential-created': 'Key added to CredLoop', 'handoff-created': 'Setup instructions prepared', 'handoff-copied': 'Setup handoff copied', install: 'Install configuration', fix: 'Repair configuration', 'fix-all': 'Repair configurations', 'cloak-all': 'Protect configurations', 'connection-test': 'Connection check by CredLoop', pair: 'Pair provider', rotate: 'Rotate key', delete: 'Delete credential', uncloak: 'Restore configuration', disconnect: 'Key disconnect', reconnect: 'Reconnect key', 'remove-provider': 'Delete from app', 'quick-scan': 'Quick Scan', 'deep-scan': 'Deep Scan', diagnostics: 'Diagnostics', 'shield-toggle': 'Shield setting', 'service-restart': 'Service restart' };
       const installed = e.action === 'install' && e.targets?.length;
       const headline = installed ? e.targets.map(target => {
         const result = { 'awaiting-connection': 'installed, waiting for first call', 'already-cloaked': 'already configured',
@@ -354,7 +354,7 @@ const createHistoryRows = ({
       const { item, bubble } = histItem(q.deliveryOutcome === 'interrupted' ? 'hist-amber' : histColorClass(ok ? 1 : 0, ok ? 0 : 1), group?.count > 1 ? new Date(group.lastTs).toISOString() : ev.ts);
       const line = document.createElement('div');
       line.className = 'hist-line';
-      const caller = q.probe ? 'Cloak probe' : q.caller?.state === 'verified' ? q.caller.appName : 'Unknown app';
+      const caller = q.probe ? 'CredLoop probe' : q.caller?.state === 'verified' ? q.caller.appName : 'Unknown app';
       line.append(historyAppMention(caller, caller === 'Unknown app'), document.createTextNode(` → ${q.destination || 'destination not established'} · `));
       const connected = q.modelResult === 'confirmed' && q.deliveryOutcome === 'completed';
       if (!q.probe && q.bindingAppId && (q.caller?.state !== 'verified' || q.caller.appId !== q.bindingAppId)) {
@@ -364,9 +364,9 @@ const createHistoryRows = ({
       const message = connected ? 'Connected' : q.deliveryOutcome === 'interrupted' ? 'Response interrupted'
         : q.modelResult === 'error' ? 'Upstream returned a model error'
         : q.modelResult === 'unconfirmed' && ok ? 'Model response not confirmed'
-        : q.status === 429 ? `Request limited${q.responseSource === 'cloak' ? ' by Cloak' : q.responseSource === 'upstream' ? ' by upstream' : ''}`
+        : q.status === 429 ? `Request limited${q.responseSource === 'cloak' ? ' by CredLoop' : q.responseSource === 'upstream' ? ' by upstream' : ''}`
           : q.destination === '(local discovery)' ? 'Local capability check answered'
-            : q.responseSource === 'cloak' && !ok ? 'Request refused by Cloak'
+            : q.responseSource === 'cloak' && !ok ? 'Request refused by CredLoop'
               : ok && q.deliveryOutcome === 'completed' ? 'Response delivered' : 'HTTP response recorded';
       const suffix = group?.count > 1 ? ` · ×${group.count}` : '';
       const elapsed = Number.isFinite(q.totalMs) && !suffix ? ' · Proxy ' + q.totalMs + ' ms' : '';

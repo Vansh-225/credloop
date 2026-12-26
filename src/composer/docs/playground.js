@@ -59,7 +59,7 @@
   }
 
   function sampleLabel() {
-    return el('span', 'sample-note', 'Sample output, start Cloak to try this live');
+    return el('span', 'sample-note', 'Sample output, start CredLoop to try this live');
   }
 
   function clearNode(node) {
@@ -143,7 +143,7 @@
     if (swap.offline) {
       out.appendChild(sampleLabel());
       out.appendChild(clipRow('After the Shield swaps it', chipNode(SAMPLE_REF, 'ref-chip')));
-      out.appendChild(toastNode('Cloak Shield', `Swapped 1 key (openai) → safe reference.`));
+      out.appendChild(toastNode('CredLoop Shield', `Swapped 1 key (openai) → safe reference.`));
       out.appendChild(el('p', 'fix-hint', 'This service was unreachable, so this panel shows a canned sample.'));
       return;
     }
@@ -230,7 +230,7 @@
     const list = await api('/admin/credentials');
     if (list.offline || list.status !== 200 || !Array.isArray(list.body && list.body.credentials)) {
       clearNode(picker);
-      const opt = el('option', null, 'Sample credentials, start Cloak to load your own');
+      const opt = el('option', null, 'Sample credentials, start CredLoop to load your own');
       opt.value = '';
       picker.appendChild(opt);
       return;

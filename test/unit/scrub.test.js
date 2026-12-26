@@ -373,6 +373,7 @@ const { keyTagOf } = loadComposerPure(['keyTagOf']);
 
 test('reveal re-mask: the tag strips the CLOAK_REF_ wrapper', () => {
   assert.equal(keyTagOf('CLOAK_REF_OPENAI_MAIN'), 'OPENAI_MAIN');
+  assert.equal(keyTagOf('CREDLOOP-OPENAI_MAIN'), 'OPENAI_MAIN');
   assert.equal(keyTagOf('CLOAK_REF_A'), 'A');
 });
 

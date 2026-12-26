@@ -51,7 +51,7 @@ function launchServiceUpdate(repoRoot) {
   });
 }
 
-const BLOCK_NOTICE = '[Cloak Shield could not store this API key, so it removed it from the clipboard. The key itself was not deleted. Fix the Cloak connection, then copy it again.]';
+const BLOCK_NOTICE = '[CredLoop Shield could not store this API key, so it removed it from the clipboard. The key itself was not deleted. Fix the CredLoop connection, then copy it again.]';
 
 // T3 rewind proof (owner design 2026-11-15): a pass-through needs a proven-physical re-copy,
 // the helper stamps only a real Ctrl+C. otherwise a script could rewind and read the raw.
@@ -155,7 +155,7 @@ class Shield {
     }
     // one log line per toggle (owner spec 2026-11-07): armed/disarmed vs paused/resumed.
     this.logger.event(next ? 'clipboard cloak active' : 'clipboard cloak disarmed by owner', {});
-    this._toast('Cloak Shield',
+    this._toast('CredLoop Shield',
       next
         ? 'Clipboard cloak active. Detected keys are swapped to references again.'
         : 'Clipboard cloak disarmed. Your copies are left untouched until you arm it again.',
@@ -237,7 +237,7 @@ class Shield {
             if (isolatedMode && this.commandClient) {
               if (!brokerTicket) {
                 this.logger.security('broker-ticket-required', {});
-                return json(403, { error: 'ticket_required', hint: 'Reload the Cloak dashboard and reveal again.' });
+                return json(403, { error: 'ticket_required', hint: 'Reload the CredLoop dashboard and reveal again.' });
               }
               let verdict = null;
               try {
@@ -247,7 +247,7 @@ class Shield {
                 const msg = String((e && e.message) || e);
                 if (/pipe_shield_only|unauthorized|token/i.test(msg)) {
                   this.logger.security('broker-ticket-refused', { detail: msg.slice(0, 60) });
-                  return json(503, { error: 'vault_unavailable', hint: 'The Shield could not prove itself to the Cloak service. Toggle the Shield off and on once.' });
+                  return json(503, { error: 'vault_unavailable', hint: 'The Shield could not prove itself to the CredLoop service. Toggle the Shield off and on once.' });
                 }
                 if (/vault-api-/.test(msg)) {
                   this.logger.security('broker-ticket-refused', { detail: msg.slice(0, 60) });
@@ -257,12 +257,12 @@ class Shield {
                 try {
                   verdict = await this.commandClient.request('POST', '/admin/broker/verify', { ticket: brokerTicket });
                 } catch {
-                  return json(503, { error: 'vault_unavailable', hint: 'The Shield could not reach the Cloak service - click reveal again in a moment.' });
+                  return json(503, { error: 'vault_unavailable', hint: 'The Shield could not reach the CredLoop service - click reveal again in a moment.' });
                 }
               }
               if (!verdict || verdict.ok !== true) {
                 this.logger.security('broker-ticket-invalid', {});
-                return json(403, { error: 'ticket_invalid', hint: 'Reload the Cloak dashboard and reveal again.' });
+                return json(403, { error: 'ticket_invalid', hint: 'Reload the CredLoop dashboard and reveal again.' });
               }
             }
             // theme is cosmetic: a tampered value can mis-skin the card but never weaken the gate.
@@ -278,7 +278,7 @@ class Shield {
               const p = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
               if (p.theme === 'dark' || p.theme === 'light') theme = p.theme;
             } catch { /* no/!json body: the card follows the OS app theme */ }
-            if (!this.commandClient) return json(503, { error: 'vault_unavailable', hint: 'The Shield has no connection to the Cloak service - start the service, then reveal again.' });
+            if (!this.commandClient) return json(503, { error: 'vault_unavailable', hint: 'The Shield has no connection to the CredLoop service - start the service, then reveal again.' });
             // isolated mode: the card is a SYSTEM process in the owner's session, one blocking startSystemConfirm.
             let isolated = !!(this.vault && this.vault.mode === 'isolated');
             const grant = crypto.randomBytes(16).toString('hex');
@@ -294,7 +294,7 @@ class Shield {
                 if (/route_retired/.test(msg) && this.vault && typeof this.vault.startSystemConfirm === 'function') {
                   isolated = true;
                 } else {
-                  return json(503, { error: 'vault_unavailable', hint: 'The Cloak service did not answer the confirm challenge - click reveal again in a moment.' });
+                  return json(503, { error: 'vault_unavailable', hint: 'The CredLoop service did not answer the confirm challenge - click reveal again in a moment.' });
                 }
               }
             }
@@ -304,7 +304,7 @@ class Shield {
             let allowed = false;
             try {
               if (isolated) {
-                if (typeof this.vault.startSystemConfirm !== 'function') return json(503, { error: 'vault_unavailable', hint: 'This install cannot run the confirm card - reinstall Cloak, then reveal again.' });
+                if (typeof this.vault.startSystemConfirm !== 'function') return json(503, { error: 'vault_unavailable', hint: 'This install cannot run the confirm card - reinstall CredLoop, then reveal again.' });
                 const r = await this.vault.startSystemConfirm(m[1], grant, theme);
                 allowed = !!(r && r.approved === true);
               } else {
@@ -345,7 +345,7 @@ class Shield {
             try {
               const msg = String(e && e.message || e).slice(0, 160);
               if (/pipe-/.test(msg)) return json(503, { error: 'vault_unavailable', hint: 'The Shield lost its service channel - toggle the Shield off and on once.' });
-              if (/vault-api-/.test(msg)) return json(503, { error: 'vault_unavailable', hint: 'The Cloak service refused the broker call - click reveal again in a moment.' });
+              if (/vault-api-/.test(msg)) return json(503, { error: 'vault_unavailable', hint: 'The CredLoop service refused the broker call - click reveal again in a moment.' });
               return json(502, { error: msg });
             } catch { return; }
           }
@@ -360,7 +360,7 @@ class Shield {
     server.on('error', (e) => {
       this.brokerDown = true;
       this.logger.security('broker-error', { error: String(e && e.code || e && e.message || e).slice(0, 120) });
-      this._toast('Cloak Shield', 'The reveal front door (broker) is DOWN - reveals are unavailable until the Shield restarts. Clipboard protection itself is unaffected.', 'error');
+      this._toast('CredLoop Shield', 'The reveal front door (broker) is DOWN - reveals are unavailable until the Shield restarts. Clipboard protection itself is unaffected.', 'error');
       this._publish();
     });
     try { server.listen(port, '127.0.0.1'); this.logger.event('broker-started', { port }); }
@@ -468,7 +468,7 @@ class Shield {
         }
         if (r && r.alert && r.alert.kind === 'decoy') {
           this.logger.security('decoy-hit-alert', {});
-          this.helper.send({ c: 'toast', title: 'Cloak honeypot tripped', body: 'A fake token was just used. Something tried your honeypots - check History for what and when.', level: 'warn' });
+          this.helper.send({ c: 'toast', title: 'CredLoop honeypot tripped', body: 'A fake token was just used. Something tried your honeypots - check History for what and when.', level: 'warn' });
         }
         // protection core step 3: calls upgrade to the DACL-gated pipe,
         // the token never crosses tcp.
@@ -495,7 +495,7 @@ class Shield {
           }
           this._shownConfirmReqId = serviceReqId;
           this._confirmInFlight = true;
-          const allowed = await this._confirmDialog(label, 'Cloak asks from the dashboard to allow this action — Confirm allows, Next time defers.')
+          const allowed = await this._confirmDialog(label, 'CredLoop asks from the dashboard to allow this action — Confirm allows, Next time defers.')
             .finally(() => { this._confirmInFlight = false; });
           this._shownConfirmReqId = null; // a NEW confirm for the same action must re-ask
           try {
@@ -550,8 +550,8 @@ class Shield {
       if (full.upstreamHost) {
         this.pendingPair = null;
         this.logger.event('shield-paired-key-first', { host: full.upstreamHost });
-        this._toast('Cloak Shield: paired',
-          `Paired with ${full.upstreamHost}. App base URL: http://127.0.0.1:8787/proxy/v1 — API key: your CLOAK_REF_…`);
+        this._toast('CredLoop Shield: paired',
+          `Paired with ${full.upstreamHost}. App base URL: http://127.0.0.1:8787/proxy/v1 — API key: your Vault reference`);
         this.vault.refreshRecent().catch(() => {});
       }
       this.pendingPair = null;
@@ -593,7 +593,7 @@ class Shield {
         if (again && again.upstreamHost) {
           this.pendingPair = null;
           this.logger.event('shield-paired-history-url', { host: again.upstreamHost });
-          this._toast('Cloak Shield: paired', `Paired with ${again.upstreamHost}. App base URL: http://127.0.0.1:8787/proxy/v1 — API key: your CLOAK_REF_…`);
+          this._toast('CredLoop Shield: paired', `Paired with ${again.upstreamHost}. App base URL: http://127.0.0.1:8787/proxy/v1 — API key: your Vault reference`);
         }
         return null;
       });
@@ -607,7 +607,7 @@ class Shield {
     const unbound = this.vault.recent(20).filter(r => r.status === 'active' && r.provider === 'generic' && !r.upstream);
     if (unbound.length !== 1) return;
     this._pairHintShown.add(ep.host);
-    this._toast('Cloak Shield',
+    this._toast('CredLoop Shield',
       `Saved ${ep.host}. Copy your secret next. They'll pair automatically. (Ignore if your next copy isn't a secret.)`);
     this.logger.event('shield-pair-hint', { host: ep.host });
   }
@@ -651,7 +651,7 @@ class Shield {
           const seq = this.lockSeq;
           this._disengageLock();
           if (seq) this._block(seq, `paste-lock-failed:${m.reason || 'unknown'}`);
-          else this._toast('Cloak Shield', 'Paste blocking could not be armed; the key will auto-clear instead.', 'error');
+          else this._toast('CredLoop Shield', 'Paste blocking could not be armed; the key will auto-clear instead.', 'error');
         }
         break;
       case 'menu': this._onMenu(m).catch(e => this.logger.security('shield-menu-error', { item: String(m.item), error: e.message })); break;
@@ -786,7 +786,7 @@ class Shield {
       if (this.undo.rewindable) return this._rewind(seq);
     }
     if (big) {
-      this._toastDeduped('too-large', 'Cloak Shield', 'That copy is too large to scan, so it was left as is.', 'warn');
+      this._toastDeduped('too-large', 'CredLoop Shield', 'That copy is too large to scan, so it was left as is.', 'warn');
       this.logger.security('shield-too-large', { length: big });
       return;
     }
@@ -813,7 +813,7 @@ class Shield {
     }
 
     if (a.action === 'too_large') {
-      this._toastDeduped('too-large', 'Cloak Shield', 'That copy is too large to scan, so it was left as is.', 'warn');
+      this._toastDeduped('too-large', 'CredLoop Shield', 'That copy is too large to scan, so it was left as is.', 'warn');
       this.logger.security('shield-too-large', { length: a.length });
       return;
     }
@@ -829,7 +829,7 @@ class Shield {
     if (a.action === 'warn' && !(l1 && l1.replacements > 0)) {
       this.stats.warned++;
       const provs = [...new Set(a.warn.map(f => f.provider))].join(', ');
-      this._toast('Cloak Shield: possible token', `This copy looks like a token (${provs}). It was not changed. Use the composer to cloak it if it is a secret.`, 'warn');
+      this._toast('CredLoop Shield: possible token', `This copy looks like a token (${provs}). It was not changed. Use the composer to cloak it if it is a secret.`, 'warn');
       this.logger.event('shield-warn', { kinds: a.warn.map(f => f.kind) });
       return;
     }
@@ -935,8 +935,8 @@ class Shield {
         : ` Undo with the tray (${undoWin}).`;
       if (!this.commandClient && this.commandPollEnabled && this.dataDir && count === 1 && isReference(out.trim())) {
         this.logger.event('shield-capture-unavailable', { reason: 'unpaired' });
-        this._toastDeduped('unpaired', 'Cloak Shield', 'Key saved locally. Dashboard is not paired. Repair Shield pairing before using this reference.' + undoNote, 'warn');
-      } else this._toastDeduped('swapped', 'Cloak Shield', `Swapped ${count} key${count === 1 ? '' : 's'}${provs.length ? ` (${provs.join(', ')})` : ''} → safe reference.${boundNote}${pairNote}${undoNote}`);
+        this._toastDeduped('unpaired', 'CredLoop Shield', 'Key saved locally. Dashboard is not paired. Repair Shield pairing before using this reference.' + undoNote, 'warn');
+      } else this._toastDeduped('swapped', 'CredLoop Shield', `Swapped ${count} key${count === 1 ? '' : 's'}${provs.length ? ` (${provs.join(', ')})` : ''} → safe reference.${boundNote}${pairNote}${undoNote}`);
       this._maybeStageHistoryBinding(unboundCreated, clipEndpoint);
       this._publish();
     });
@@ -949,22 +949,22 @@ class Shield {
     this.logger.security('shield-blocked', { why: String(why).slice(0, 80) });
     const reply = await this._setClipboard(BLOCK_NOTICE, { ifSeq: seq ?? null });
     if (reply.ok) {
-      this._toastDeduped('blocked-ok', 'Cloak Shield blocked a key', 'A likely API key was on your clipboard and could not be stored in Cloak, so Cloak removed it from the clipboard. The key was not deleted - fix the Cloak connection and copy it again.', 'error');
+      this._toastDeduped('blocked-ok', 'CredLoop Shield blocked a key', 'A likely API key was on your clipboard and could not be stored in CredLoop, so CredLoop removed it from the clipboard. The key was not deleted - fix the CredLoop connection and copy it again.', 'error');
       return;
     }
     if (reply.reason === 'stale') {
-      this._toastDeduped('blocked-stale', 'Cloak Shield blocked a key', 'A likely API key was on your clipboard and could not be stored in Cloak. Your newer copy has replaced it; the key itself was not deleted.', 'error');
+      this._toastDeduped('blocked-stale', 'CredLoop Shield blocked a key', 'A likely API key was on your clipboard and could not be stored in CredLoop. Your newer copy has replaced it; the key itself was not deleted.', 'error');
       return;
     }
     this.logger.security('shield-block-write-failed', { reason: String(reply.reason || 'unknown').slice(0, 80) });
-    this._toastDeduped('blocked-failed', 'Cloak Shield blocked a key', 'A likely API key was on your clipboard and could not be stored in Cloak - and the block FAILED, so the raw key is STILL on the clipboard. Clear it by hand now.', 'error');
+    this._toastDeduped('blocked-failed', 'CredLoop Shield blocked a key', 'A likely API key was on your clipboard and could not be stored in CredLoop - and the block FAILED, so the raw key is STILL on the clipboard. Clear it by hand now.', 'error');
   }
 
   _onUnreadable() {
     this.stats.unreadable++;
     if (this.now() - this.lastWarnAt > 30000) {
       this.lastWarnAt = this.now();
-      this._toast('Cloak Shield', 'Could not read the clipboard (another app is holding it). That copy was not checked.', 'warn');
+      this._toast('CredLoop Shield', 'Could not read the clipboard (another app is holding it). That copy was not checked.', 'warn');
     }
     this.logger.security('shield-unreadable', {});
   }
@@ -992,19 +992,19 @@ class Shield {
   // P2 audit: a clear never runs without a real seq, the old `lockSeq ?? -1` meant unconditional.
   async _clearNow() {
     if (this.lockSeq == null) {
-      this._toast('Cloak Shield', 'Nothing to clear - no raw value is on the clipboard right now.');
+      this._toast('CredLoop Shield', 'Nothing to clear - no raw value is on the clipboard right now.');
       return false;
     }
     const seq = this.lockSeq;
     const reply = await this._sendClear(seq);
     if (reply.ok) {
       this._disengageLock();
-      this._toast('Cloak Shield', 'Clipboard cleared. The raw key is off it.', 'warn');
+      this._toast('CredLoop Shield', 'Clipboard cleared. The raw key is off it.', 'warn');
       return true;
     }
     if (reply.reason === 'stale') {
       this._disengageLock();
-      this._toast('Cloak Shield', 'Your newer copy already replaced the raw value - nothing needed clearing.', 'warn');
+      this._toast('CredLoop Shield', 'Your newer copy already replaced the raw value - nothing needed clearing.', 'warn');
       return true;
     }
     if (reply.reason === 'timeout') {
@@ -1013,7 +1013,7 @@ class Shield {
       return false;
     }
     this.logger.security('shield-clear-failed', { reason: String(reply.reason || 'unknown').slice(0, 80) });
-    this._toast('Cloak Shield', 'The clear FAILED - the raw key is still on the clipboard and paste blocking stays armed. Clear it by hand.', 'error');
+    this._toast('CredLoop Shield', 'The clear FAILED - the raw key is still on the clipboard and paste blocking stays armed. Clear it by hand.', 'error');
     return false;
   }
 
@@ -1021,19 +1021,19 @@ class Shield {
   async _setRevealMode(mode) {
     if (mode !== 'decoy' && mode !== 'tray') return false;
     if (!this.commandClient) {
-      this._toast('Cloak Shield', 'The Shield is not connected to the service - the mode was not changed.', 'error');
+      this._toast('CredLoop Shield', 'The Shield is not connected to the service - the mode was not changed.', 'error');
       return false;
     }
     try {
       const r = await this.commandClient.request('POST', '/admin/reveal/mode', { mode });
       this.revealMode = (r && r.mode) || mode;
-      this._toast('Cloak Shield', this.revealMode === 'tray'
+      this._toast('CredLoop Shield', this.revealMode === 'tray'
         ? 'Reveal protection: the tray asks once per session before reveals work.'
         : 'Reveal protection: honeypot - fake tokens catch thieves; reveals need no asking.', 'ok');
       this._publish();
       return true;
     } catch (e) {
-      this._toast('Cloak Shield', `Could not switch the reveal protection (${e && e.body && e.body.error ? e.body.error : 'the service did not answer'}).`, 'error');
+      this._toast('CredLoop Shield', `Could not switch the reveal protection (${e && e.body && e.body.error ? e.body.error : 'the service did not answer'}).`, 'error');
       return false;
     }
   }
@@ -1041,17 +1041,17 @@ class Shield {
   // rotate decoys from the tray, retired fakes stay tripwires this boot.
   async _rotateDecoys() {
     if (!this.commandClient) {
-      this._toast('Cloak Shield', 'The Shield is not connected to the service - the decoys were not rotated.', 'error');
+      this._toast('CredLoop Shield', 'The Shield is not connected to the service - the decoys were not rotated.', 'error');
       return false;
     }
     try {
       const r = await this.commandClient.request('POST', '/admin/decoys/rotate');
       const retired = r && r.retired ? r.retired : 0;
       const planted = r && r.planted ? r.planted : 0;
-      this._toast('Cloak Shield', `Decoy tokens rotated - ${planted} fresh ones planted, the ${retired} old ones stay tripwires.`, 'ok');
+      this._toast('CredLoop Shield', `Decoy tokens rotated - ${planted} fresh ones planted, the ${retired} old ones stay tripwires.`, 'ok');
       return true;
     } catch (e) {
-      this._toast('Cloak Shield', `Could not rotate the decoys (${e && e.body && e.body.error ? e.body.error : 'the service did not answer'}).`, 'error');
+      this._toast('CredLoop Shield', `Could not rotate the decoys (${e && e.body && e.body.error ? e.body.error : 'the service did not answer'}).`, 'error');
       return false;
     }
   }
@@ -1071,7 +1071,7 @@ class Shield {
     // their physical copy put the raw back: guard it like an undo, machine pastes stay blocked.
     this._engageLock(seq, remaining);
     this._scheduleClear(seq, remaining);
-    this._toast('Cloak Shield', removed > 0
+    this._toast('CredLoop Shield', removed > 0
       ? 'Original back on the clipboard — the fake key entry was deleted. Paste it with Ctrl+V; machine pastes stay blocked.'
       : 'Original back on the clipboard. Paste it with Ctrl+V; machine pastes stay blocked.', 'warn');
     this._publish();
@@ -1093,7 +1093,7 @@ class Shield {
   async undoLast() {
     if (!this.undo || this.undo.grace || this.undo.expiresAt < this.now()) {
       this._wipeUndo();
-      this._toast('Cloak Shield', 'Nothing to undo. The undo window has passed.');
+      this._toast('CredLoop Shield', 'Nothing to undo. The undo window has passed.');
       this._publish();
       return false;
     }
@@ -1102,18 +1102,18 @@ class Shield {
     // may already hold something newer. refuse instead of restoring blind; the slot stays
     // until its window or the reply arrives.
     if (seq == null) {
-      this._toast('Cloak Shield', 'Nothing to undo yet. The swap is still in flight.', 'warn');
+      this._toast('CredLoop Shield', 'Nothing to undo yet. The swap is still in flight.', 'warn');
       this._publish();
       return false;
     }
     this._wipeUndo();
     // P2 audit (phantom undo): restore only if the clipboard still holds this swap's reference.
     const reply = await this._setClipboard(text, { exclude: true, ifSeq: seq });
-    if (!reply.ok) { this._toast('Cloak Shield', 'Could not restore the clipboard.', 'error'); return false; }
+    if (!reply.ok) { this._toast('CredLoop Shield', 'Could not restore the clipboard.', 'error'); return false; }
     const { removed } = await this._rewindDelete(createdIds);
     if (this.pendingPair && text.includes(this.pendingPair.value)) this.pendingPair = null;
     this.logger.event('shield-undo', { removed });
-    this._toast('Cloak Shield', `Original text restored for ${Math.round(this.rawClearMs / 1000)} seconds.${removed ? ' The fake key entry was deleted.' : ''} Machine pastes are blocked — your own Ctrl+V goes through.`, 'warn');
+    this._toast('CredLoop Shield', `Original text restored for ${Math.round(this.rawClearMs / 1000)} seconds.${removed ? ' The fake key entry was deleted.' : ''} Machine pastes are blocked — your own Ctrl+V goes through.`, 'warn');
     this._engageLock(reply.seq);
     this._scheduleClear(reply.seq);
     this._publish();
@@ -1124,7 +1124,7 @@ class Shield {
 
   /** Rotation-reminder at the moment a raw value is wiped from the clipboard. */
   _rotationNotice(seconds) {
-    this._toast('Cloak Shield', `A raw key was exposed ${seconds}s ago. If it went anywhere unintended, rotate it now.`, 'warn');
+    this._toast('CredLoop Shield', `A raw key was exposed ${seconds}s ago. If it went anywhere unintended, rotate it now.`, 'warn');
   }
 
   _scheduleClear(seq, ttl = this.rawClearMs) {
@@ -1149,7 +1149,7 @@ class Shield {
       }
     }
     this.logger.event(this.paused ? 'clipboard cloak paused by owner' : 'clipboard cloak resumed by owner', {});
-    this._toast('Cloak Shield', this.paused
+    this._toast('CredLoop Shield', this.paused
       ? 'Paused. New copies are left untouched until you resume.'
       : 'Protecting again. New keys are swapped.', this.paused ? 'warn' : 'info');
     this._publish();
@@ -1167,13 +1167,13 @@ class Shield {
     const degrade = this.brokerDown ? ' - broker down' : '';
     const tips = {
       on: this.lockActive
-        ? `Cloak Shield: protecting - paste-blocked - ${left}s${degrade}`.slice(0, 63)
-        : `Cloak Shield: protecting${degrade}`,
+        ? `CredLoop Shield: protecting - paste-blocked - ${left}s${degrade}`.slice(0, 63)
+        : `CredLoop Shield: protecting${degrade}`,
     };
     // precedence: master off > tray pause > exposure countdown > protecting.
     let tip;
-    if (!this.armed) tip = 'Cloak Shield: copies NOT swapped - re-arm from the dashboard';
-    else if (this.paused) tip = `Cloak Shield: PAUSED - copies left untouched${degrade}`.slice(0, 63);
+    if (!this.armed) tip = 'CredLoop Shield: copies NOT swapped - re-arm from the dashboard';
+    else if (this.paused) tip = `CredLoop Shield: PAUSED - copies left untouched${degrade}`.slice(0, 63);
     else tip = tips.on;
     // green only while copies are actually swapped, never a green lie.
     this.helper.send({ c: 'state', mode: this.armed && !this.paused ? 'on' : 'down', tip });
@@ -1197,18 +1197,18 @@ class Shield {
     if (this.updating || this._handedOver) return false;
     const status = this._checkUpdate(true);
     if (!status.staged) {
-      this._toast('Cloak update', status.known ? 'Already up to date.' : 'Could not read the build stamp - update unavailable.', status.known ? 'info' : 'warn');
+      this._toast('CredLoop update', status.known ? 'Already up to date.' : 'Could not read the build stamp - update unavailable.', status.known ? 'info' : 'warn');
       return false;
     }
     this.updating = true;
     this._publish(); // refresh the tray status line while the install runs
-    this._toast('Cloak update', 'Windows will ask permission once to install the new build and restart CloakService.');
+    this._toast('CredLoop update', 'Windows will ask permission once to install the new build and restart CloakService.');
     this.logger.event('cloak-update-started', {});
     try {
       const result = await this.updateLauncher(this.repoRoot);
       const ok = !!(result && result.ok);
       if (ok) {
-        this._toast('Cloak update', 'New build installed. CloakService restarted and passed its health check.', 'ok');
+        this._toast('CredLoop update', 'New build installed. CloakService restarted and passed its health check.', 'ok');
         this.logger.event('cloak-update-ok', {});
       } else {
         // say what happened in words: a declined UAC is not a failure to report as one (2026-11-29).
@@ -1222,7 +1222,7 @@ class Shield {
           : verdict
             ? verdict[0]
             : `Update failed${detail} - the previous build is still running.`;
-        this._toast('Cloak update', text, cancelled ? 'warn' : 'error');
+        this._toast('CredLoop update', text, cancelled ? 'warn' : 'error');
         this.logger.security('cloak-update-failed', { code: result ? result.code : null });
       }
       this._checkUpdate(true); // the stamp changed on success; refresh the menu label
@@ -1230,14 +1230,14 @@ class Shield {
       this._publish();
       // come back by ourselves with the new build.
       if (ok && typeof this.options.onUpdateInstalled === 'function') {
-        this._toast('Cloak Shield', 'New build installed. The Shield is restarting itself.', 'info');
+        this._toast('CredLoop Shield', 'New build installed. The Shield is restarting itself.', 'info');
         this._handedOver = true; // this process is handing over; no second install from here
         this.options.onUpdateInstalled();
       }
       return ok;
     } catch (e) {
       this.updating = false;
-      this._toast('Cloak update', `Update could not start: ${String(e && e.message || e).slice(0, 120)}`, 'error');
+      this._toast('CredLoop update', `Update could not start: ${String(e && e.message || e).slice(0, 120)}`, 'error');
       this.logger.security('cloak-update-error', { message: String(e && e.message || e).slice(0, 120) });
       this._publish();
       return false;
@@ -1262,7 +1262,7 @@ class Shield {
       // keys overview (owner ask 2026-11-30): reference short form plus host, never the key or url path.
       vendors: this.vault && typeof this.vault.recent === 'function'
         ? this.vault.recent(10).map((r) => ({
-            label: `${String(r.reference || '').replace(/^CLOAK_REF_/, '').slice(0, 10)}...  ${r.upstream && r.upstream.host ? '-> ' + r.upstream.host : '(not paired - copy its URL, then re-copy the key)'}`,
+            label: `${String(r.reference || '').replace(/^(?:CLOAK_REF_|CREDLOOP-)/, '').slice(0, 10)}...  ${r.upstream && r.upstream.host ? '-> ' + r.upstream.host : '(not paired - copy its URL, then re-copy the key)'}`,
           }))
         : [],
       updateStaged: !!update.staged,
