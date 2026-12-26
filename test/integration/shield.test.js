@@ -50,8 +50,8 @@ test('shield: copying a key leaves a reference on the clipboard, and the key is 
   helper.copy(`here is my key ${KEY} thanks`);
   await helper.settle();
   assert.ok(!helper.clipboard.includes(KEY), 'raw key gone from clipboard');
-  assert.match(helper.clipboard, /^here is my key CLOAK_REF_OPENAI_[0-9a-f]{32} thanks$/);
-  const ref = helper.clipboard.match(/CLOAK_REF_OPENAI_[0-9a-f]{32}/)[0];
+  assert.match(helper.clipboard, /^here is my key CREDLOOP-OPENAI_[0-9a-f]{32} thanks$/);
+  const ref = helper.clipboard.match(/CREDLOOP-OPENAI_[0-9a-f]{32}/)[0];
   assert.equal(vault.storedMap().get(KEY), ref, 'vault maps the key to that reference');
   assert.ok(helper.toasts.some(t => /Swapped 1 key/.test(t.body)), 'user is told');
 });
@@ -70,7 +70,7 @@ test('shield: several different keys in one copy are all swapped', async () => {
   helper.copy(`a=${S.SYNTH_OPENAI}\nb=${S.SYNTH_ANTHROPIC}\nc=${S.SYNTH_GITHUB}`);
   await helper.settle();
   for (const k of [S.SYNTH_OPENAI, S.SYNTH_ANTHROPIC, S.SYNTH_GITHUB]) assert.ok(!helper.clipboard.includes(k));
-  assert.equal(helper.clipboard.match(/CLOAK_REF_[A-Z]+_[0-9a-f]{32}/g).length, 3);
+  assert.equal(helper.clipboard.match(/CREDLOOP-[A-Z]+_[0-9a-f]{32}/g).length, 3);
 });
 
 test('shield: text with no secret is never touched and nothing is stored', async () => {
@@ -120,7 +120,7 @@ test('shield: structured secrets (PEM, connection string) are swapped whole', as
     helper.copy(p.text); await helper.settle();
     assert.ok(!helper.clipboard.includes(p.value), `${id} still on clipboard`);
     assert.ok(!helper.clipboard.includes('MIIEvQIBADANBg'), `${id} key body left behind`);
-    assert.match(helper.clipboard, /CLOAK_REF_/);
+    assert.match(helper.clipboard, /CREDLOOP-/);
   }
 });
 

@@ -13,7 +13,7 @@ const { evaluateOutgoing } = require('../../src/cloak-core/sendGuard');
 
 test('reference: strict format', () => {
   const ref = generateReference('openai');
-  assert.match(ref, /^CLOAK_REF_OPENAI_[0-9a-f]{32}$/);
+  assert.match(ref, /^CREDLOOP-OPENAI_[0-9a-f]{32}$/);
   assert.ok(isReference(ref));
   assert.equal(parseReference(ref).provider, 'OPENAI');
 });
@@ -43,9 +43,9 @@ test('reference: parse rejects malformed input', () => {
 });
 
 test('reference: provider tag sanitization', () => {
-  assert.match(generateReference('openai-project!'), /^CLOAK_REF_OPENAIPROJECT_[0-9a-f]{32}$/);
-  assert.match(generateReference(''), /^CLOAK_REF_GENERIC_[0-9a-f]{32}$/);
-  assert.match(generateReference(null), /^CLOAK_REF_GENERIC_[0-9a-f]{32}$/);
+  assert.match(generateReference('openai-project!'), /^CREDLOOP-OPENAIPROJECT_[0-9a-f]{32}$/);
+  assert.match(generateReference(''), /^CREDLOOP-GENERIC_[0-9a-f]{32}$/);
+  assert.match(generateReference(null), /^CREDLOOP-GENERIC_[0-9a-f]{32}$/);
 });
 
 test('reference: harmless in .env / shell contexts (token form, no URI syntax)', () => {

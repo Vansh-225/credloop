@@ -16,7 +16,8 @@ test('mixed references share a key but never share revocation or implicit aliase
   const { registry, store } = svc.ctx;
   const value = 'fixture-' + require('node:crypto').randomUUID();
   const { id, reference } = storeDetectedSecret({ registry, store, value, provider: 'openai' });
-  const next = reference.replace('CLOAK_REF_', 'CREDLOOP-');
+  assert.match(reference, /^CREDLOOP-OPENAI_[a-f0-9]{32}$/);
+  const legacy = reference.replace('CREDLOOP-', 'CLOAK_REF_');
   const call = async token => {
     const response = await fetch(svc.baseUrl + '/proxy/v1/chat/completions', {
       method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
@@ -25,12 +26,18 @@ test('mixed references share a key but never share revocation or implicit aliase
     await response.text();
     return response.status;
   };
-  assert.throws(() => storeDetectedSecret({ registry, store, value: next, provider: 'openai' }), /ref-shaped/);
-  assert.equal(await call(next), 401);
+  assert.throws(() => storeDetectedSecret({ registry, store, value: reference, provider: 'openai' }), /ref-shaped/);
+  assert.equal(await call(legacy), 401);
+  assert.throws(() => storeDetectedSecret({ registry, store, value: legacy, provider: 'openai' }), /ref-shaped/);
   const oldId = 'binding_' + 'a'.repeat(32);
   const newId = 'binding_' + 'b'.repeat(32);
-  const existing = registry.ensureBinding(id, oldId);
-  registry.ensureBinding(id, newId, { reference: next });
+  const existing = registry.ensureBinding(id, oldId, { reference: legacy });
+  assert.equal(registry.ensureBinding(id, oldId), legacy);
+  const next = registry.ensureBinding(id, newId);
+  assert.match(next, /^CREDLOOP-OPENAI_[a-f0-9]{32}$/);
+  assert.notEqual(next, reference);
+  assert.equal(await call(next.replace('CREDLOOP-', 'CLOAK_REF_')), 401);
+  assert.throws(() => registry.ensureBinding(id, oldId, { reference: next }), /binding-changed/);
   assert.equal(await call(existing), 200);
   assert.equal(await call(next), 200);
   assert.equal(registry.revokeBinding(id, newId, next), true);

@@ -63,7 +63,7 @@ for (const [protocol, sdk, route] of [
     assert.equal(doc.provider.vendor.models.fixture.name, 'fixture');
     const { baseURL, apiKey } = doc.provider.vendor.options;
     assert.equal(baseURL, svc.proxyBaseUrl + '/v1');
-    assert.ok(apiKey.startsWith('CLOAK_REF_') && !read().includes(value));
+    assert.ok(apiKey.startsWith('CREDLOOP-') && !read().includes(value));
     const binding = svc.ctx.registry.get(result.credentialId).bindings.find(b => b.reference === apiKey);
     assert.equal(binding.protocol, protocol);
     const headers = protocol === 'anthropic'
@@ -119,7 +119,7 @@ for (const [protocol, sdk, api, route, header] of [
     assert.equal(provider.models.fixture.name, 'Existing model');
     assert.equal(provider.options.baseURL, svc.proxyBaseUrl + new URL(api).pathname);
     const reference = provider.options.apiKey;
-    assert.ok(reference.startsWith('CLOAK_REF_'));
+    assert.ok(reference.startsWith('CREDLOOP-'));
     assert.equal(svc.ctx.registry.getByReference(reference).protocol, protocol);
     const [cloaked] = await scan();
     const undo = await adminFetch(svc, 'POST', '/admin/apps/uncloak', { body: JSON.stringify({ app: 'opencode', keyId: cloaked.keyId,
@@ -424,7 +424,7 @@ test('Install auto honors the declared SDK on the existing provider despite a ne
   assert.equal(doc.model, model);
   assert.equal(npm, '@ai-sdk/anthropic');
   assert.equal(options.baseURL, svc.proxyBaseUrl + '/v1');
-  assert.ok(options.apiKey.startsWith('CLOAK_REF_') && !read().includes(value));
+  assert.ok(options.apiKey.startsWith('CREDLOOP-') && !read().includes(value));
   const binding = svc.ctx.registry.get(result.credentialId).bindings.find(b => b.reference === options.apiKey);
   assert.equal(binding.protocol, 'anthropic');
 });
@@ -582,7 +582,7 @@ test('An occupied OpenCode built-in only changes after confirmation; repeating I
   assert.deepEqual(Object.keys(doc.provider), ['vendor']);
   assert.ok(!read().includes('Attempted built-in rename'));
   assert.equal(doc.provider.vendor.options.baseURL, svc.proxyBaseUrl + '/v1');
-  assert.ok(key.startsWith('CLOAK_REF_'));
+  assert.ok(key.startsWith('CREDLOOP-'));
   assert.equal(svc.ctx.registry.getByReference(key).protocol, 'openai');
   assert.equal(fs.readFileSync(catalog, 'utf8'), catalogBefore);
   const configured = read();
@@ -664,7 +664,7 @@ for (const protocol of ['openai', 'anthropic']) {
     assert.equal(entry.models[model].modelID, model);
     assert.equal(entry.package, '@opencode/ai/providers/' + (protocol === 'openai' ? 'openai-compatible' : 'anthropic'));
     assert.equal(entry.settings.baseURL, svc.proxyBaseUrl + '/v1');
-    assert.match(entry.settings.apiKey, /^CLOAK_REF_/);
+    assert.match(entry.settings.apiKey, /^CREDLOOP-/);
     assert.ok(!read().includes(value));
     assert.equal(calls.length, 0);
     assert.equal(svc.ctx.registry.get(result.credentialId).bindings[0].context, 'providers.vendor.settings.apiKey');

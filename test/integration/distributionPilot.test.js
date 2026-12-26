@@ -53,7 +53,7 @@ function installed(files, baseUrl, selectedModel, protocol) {
   const { apiKey, baseURL } = Object.values(doc.provider)[0].options;
   const opencode = { reference: apiKey, url: baseURL };
   for (const target of [hermes, opencode]) {
-    assert.ok(target.reference?.startsWith('CLOAK_REF_'));
+    assert.ok(target.reference?.startsWith('CREDLOOP-'));
     assert.equal(target.url, baseUrl + '/api/v1');
   }
   assert.notEqual(hermes.reference, opencode.reference);

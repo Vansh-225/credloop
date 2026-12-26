@@ -114,7 +114,7 @@ const createComposerKeySetup = ({
     if (typed && acAutoCloaked.has(typed)) {
       const findings = detectSecrets ? detectSecrets(typed).filter(f => !isReference(f.value)) : [];
       const tag = (((findings[0] && findings[0].provider) || 'generic').toString().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24)) || 'GENERIC';
-      return 'CLOAK_REF_' + tag + '_…';
+      return 'CREDLOOP-' + tag + '_…';
     }
     return 'will be minted on write';
   }

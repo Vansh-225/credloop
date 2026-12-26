@@ -7,11 +7,11 @@ const { classOf } = require('../../src/cloak-core/classify');
 const { classifyValue, maskOf } = require('../../src/cloak-core/inventory/matching');
 const { detectSecrets } = require('../../src/cloak-core/detector');
 
-test('bridge reads both formats without granting aliases or changing issuance', () => {
+test('issue CredLoop references and read both formats without granting aliases', () => {
   for (const provider of ['OPENAI', 'GENERIC', 'ANTHROPIC']) {
-    const legacy = generateReference(provider);
-    assert.match(legacy, /^CLOAK_REF_/);
-    const next = legacy.replace('CLOAK_REF_', 'CREDLOOP-');
+    const next = generateReference(provider);
+    assert.ok(next.startsWith('CREDLOOP-' + provider + '_'));
+    const legacy = next.replace('CREDLOOP-', 'CLOAK_REF_');
     const view = { referenceToRecord: new Map([[legacy, { reference: legacy, id: 'old' }]]) };
     assert.deepEqual(parseReference(next), parseReference(legacy));
     assert.equal(classOf(next).provider, provider);

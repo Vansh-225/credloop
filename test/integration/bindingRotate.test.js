@@ -339,7 +339,7 @@ test('Vault row actions isolate matching keys, repair drift and remember a consu
   assert.equal((await key('hermes')).status, 'cloaked');
   assert.equal(read(custom), original);
   await post('remove-provider', { ...target(await key('hermes')), deleteKey: true });
-  assert.ok(!read(env).includes(value) && !read(env).includes('CLOAK_REF_'));
+  assert.ok(!read(env).includes(value) && !/(?:CLOAK_REF_|CREDLOOP-)/.test(read(env)));
   assert.equal(read(yaml), yamlText);
   assert.equal(read(custom), original);
 });

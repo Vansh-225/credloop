@@ -85,7 +85,7 @@ for (const legacy of [false, true]) test('isolated Shield uses the same endpoint
   });
   assert.equal(installed.status, 200);
   assert.equal((await installed.json()).results[0].status, 'inserted');
-  const reference = fs.readFileSync(envFile, 'utf8').match(/^FIXTURE_API_KEY=(CLOAK_REF_[A-Z]+_[a-f0-9]+)/m)?.[1];
+  const reference = fs.readFileSync(envFile, 'utf8').match(/^FIXTURE_API_KEY=(CREDLOOP-[A-Z]+_[a-f0-9]+)/m)?.[1];
   assert.ok(reference, 'display name does not change the consumer provider ID');
   assert.match(fs.readFileSync(path.join(hermes, 'config.yaml'), 'utf8'), /name: "Renamed provider"/);
   const response = await fetch(svc.proxyBaseUrl + '/v1/chat/completions', {
@@ -116,7 +116,7 @@ for (const legacy of [false, true]) test('isolated Shield uses the same endpoint
   try {
     const failed = await post('page', '/admin/apps/cloak-pick', zcodeInstall);
     const result = (await failed.json()).results[0];
-    assert.match(writtenBeforeFailure || '', /CLOAK_REF_/);
+    assert.match(writtenBeforeFailure || '', /CREDLOOP-/);
     assert.equal(result.error, 'integration-write-failed');
     assert.equal(result.status, 'skipped');
   } finally {
@@ -136,6 +136,7 @@ for (const legacy of [false, true]) test('isolated Shield uses the same endpoint
   const zcodeResult = (await retried.json()).results[0];
   assert.equal(zcodeResult.status, 'inserted');
   const zcodeReference = zcodeResult.reference;
+  assert.match(zcodeReference, /^CREDLOOP-[A-Z0-9]+_[a-f0-9]{32}$/);
   assert.notEqual(zcodeReference, reference);
   assert.equal(svc.ctx.registry.getByReference(zcodeReference).id, sibling.id);
   const messages = await postModel('/v1/messages', { 'x-api-key': zcodeReference, 'anthropic-version': '2023-06-01' });

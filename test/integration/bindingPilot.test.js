@@ -76,6 +76,13 @@ test('setup removal restores consumer keys only after consent and verifies both 
   const { svc, post, env, yaml, custom, envText, yamlText, key } = await setup(t);
   const original = read(custom);
   await post('cloak-all', { targets: [(await key('hermes')).targetId, (await key('zcode')).targetId] });
+  const refs = await Promise.all(['hermes', 'zcode'].map(async app => (await key(app)).reference));
+  assert.notEqual(refs[0], refs[1]);
+  for (const ref of refs) {
+    assert.match(ref, /^CREDLOOP-[A-Z0-9]+_[a-f0-9]{32}$/);
+    assert.equal(await modelCall(svc, ref), 200);
+    assert.equal(await modelCall(svc, ref.replace('CREDLOOP-', 'CLOAK_REF_')), 401);
+  }
   const { prepareRemoval } = require('../../bin/cloak-setup');
   const url = svc.proxyBaseUrl.replace(/\/proxy$/, '');
   const out = line => assert.ok(!line.includes(value));

@@ -334,7 +334,7 @@ test('identity enforce: an unknown tokenless prober gets the decoy world, not a 
   assert.equal(out.listStatus, 200, 'the decoy front door answers instead of refusing');
   assert.ok(Array.isArray(out.list.credentials) && out.list.credentials.length > 0, 'a plausible fake vault is served');
   for (const c of out.list.credentials) {
-    assert.match(c.reference, /^CLOAK_REF_[A-Z]+_[0-9a-f]{32}$/, 'fake references look real');
+    assert.match(c.reference, /^CREDLOOP-[A-Z]+_[0-9a-f]{32}$/, 'fake references look real');
     assert.equal(c.decoy, false, 'the fakes do not advertise themselves as decoys');
   }
   // Determinism: a second look sees the SAME fake vault (a stable illusion).

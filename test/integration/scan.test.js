@@ -223,7 +223,15 @@ test('pick writes one key into the chosen app; uncloak restores its raw key and 
   assert.equal(res.status, 200);
   const pick = await res.json();
   assert.equal(pick.success, 1, JSON.stringify(pick.results));
-  assert.ok(pick.reference, 'the response carries the reference that now lives in the config');
+  assert.match(pick.reference, /^CREDLOOP-[A-Z0-9]+_[a-f0-9]{32}$/);
+  const call = await fetch(svc.proxyBaseUrl + '/v1/chat/completions', {
+    method: 'POST', headers: { authorization: 'Bearer ' + pick.reference, 'content-type': 'application/json' },
+    body: JSON.stringify({ model: 'fixture', messages: [] }),
+  });
+  assert.equal(call.status, 200);
+  assert.equal((await call.json()).choices[0].message.content, 'mock provider: authenticated request accepted');
+  const { readProviderSpool } = require('../helpers/servers');
+  assert.ok(readProviderSpool(svc.dataDir).at(-1).authorization === 'Bearer ' + KEY);
   assert.ok(fs.readFileSync(envPath, 'utf8').includes(pick.reference), 'the key line holds the reference');
   assert.ok(!fs.readFileSync(envPath, 'utf8').includes(KEY), 'the raw key left the config');
   assert.ok(fs.readFileSync(yamlPath, 'utf8').includes(svc.proxyBaseUrl), 'the base URL points at the proxy');
@@ -468,7 +476,7 @@ test('pick adds a provider entry to an app that has no key yet', async (t) => {
   assert.equal(pick.results[0].status, 'inserted');
 
   const envText = fs.readFileSync(envPath, 'utf8');
-  assert.match(envText, /^RIVER_AI_API_KEY=CLOAK_REF_/m);
+  assert.match(envText, /^RIVER_AI_API_KEY=CREDLOOP-/m);
   assert.ok(envText.includes(pick.reference));
   const yamlText = fs.readFileSync(yamlPath, 'utf8');
   assert.match(yamlText, /^  river-ai:$/m);

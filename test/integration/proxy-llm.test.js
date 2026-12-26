@@ -104,7 +104,7 @@ test('llm pass: auto-cloak (default on) stores a new secret and forwards only th
 
   const hit = vendor.hits[0];
   assert.ok(!hit.body.includes(S.SYNTH_GITHUB), 'new secret was auto-cloaked before the vendor');
-  assert.match(hit.body, /CLOAK_REF_GITHUB_[0-9a-f]{32}/);
+  assert.match(hit.body, /CREDLOOP-GITHUB_[0-9a-f]{32}/);
   assert.equal(svc.ctx.llmStats.newCloaked, 1);
 
   // The auto-cloaked credential is now tracked: outgoing verification sees it.
@@ -446,8 +446,8 @@ test('llm pass: auto-cloaked key is stored under its detected provider (not the 
   });
   const recs = svc.ctx.registry.list();
   const byRef = (re) => recs.find(r => re.test(r.reference));
-  assert.equal(byRef(/_OPENAI_/).provider, 'openai', 'openai-shaped key maps to the openai policy entry');
-  const gh = byRef(/_GITHUB_/);
+  assert.equal(byRef(/^CREDLOOP-OPENAI_[a-f0-9]{32}$/).provider, 'openai', 'openai-shaped key maps to the openai policy entry');
+  const gh = byRef(/^CREDLOOP-GITHUB_[a-f0-9]{32}$/);
   assert.equal(gh.provider, 'generic', 'a vendor the proxy cannot reach is protect-only');
 
   // Protect-only references are refused by the proxy rather than routed to a wrong host.

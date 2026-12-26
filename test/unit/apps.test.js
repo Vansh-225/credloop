@@ -847,8 +847,8 @@ test('reload: orphan deleted, shared key survives, live keys untouched', async (
   // Two vault credentials: ref1 shared by both apps, ref2 held by app A only.
   const c1 = await (await adminFetch(svc, 'POST', '/admin/credentials', { body: JSON.stringify({ value: TEST_SECRETS.SYNTH_OPENAI_OLD, provider: 'mock-provider' }) })).json();
   const c2 = await (await adminFetch(svc, 'POST', '/admin/credentials', { body: JSON.stringify({ value: TEST_SECRETS.SYNTH_OPENAI_NEW, provider: 'mock-provider' }) })).json();
-  assert.match(c1.reference, /^CLOAK_REF_/);
-  assert.match(c2.reference, /^CLOAK_REF_/);
+  assert.match(c1.reference, /^CREDLOOP-/);
+  assert.match(c2.reference, /^CREDLOOP-/);
 
   writeEnv(dirA, `A_ONE_API_KEY=${c1.reference}\nA_TWO_API_KEY=${c2.reference}\n`);
   writeEnv(dirB, `B_ONE_API_KEY=${c1.reference}\n`);

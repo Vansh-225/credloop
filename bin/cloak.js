@@ -174,7 +174,7 @@ async function main() {
         s.shield.logger.security('shield-unhandled-rejection', { reason: String(e && e.message || e).slice(0, 200) });
       });
       console.log('CredLoop Shield is running. Look for the green infinity icon in the system tray (it may be under the ^ arrow).');
-      console.log('Copy an API key anywhere: it is swapped for a CLOAK_REF_ reference within milliseconds.');
+      console.log('Copy an API key anywhere: it is swapped for a CREDLOOP- reference within milliseconds.');
       console.log('Tray menu: Undo, reveal-protection switch, rotate decoys, pause, leave next copy untouched, quit.');
       process.on('SIGINT', () => s.stop(0));
       process.on('SIGTERM', () => s.stop(0));

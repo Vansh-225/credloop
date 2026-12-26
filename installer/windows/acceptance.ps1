@@ -70,7 +70,7 @@ $p = Start-Process -FilePath $uninstall[0].FullName -Wait -PassThru
 if ($p.ExitCode -ne 0 -or (Test-Path $marker) -or !(Test-Path 'C:\ProgramData\Cloak\vault') -or
     (Get-ScheduledTask -TaskName CloakService,CloakShield -ErrorAction SilentlyContinue) -or
     (Get-NetTCPConnection -State Listen -LocalPort 8787 -ErrorAction SilentlyContinue)) { throw 'Removal incomplete.' }
-if ((Get-Content $envFile) -ne "OPENROUTER_API_KEY=$key" -or (Get-Content $yaml -Raw) -match '127\.0\.0\.1|CLOAK_REF_') { throw 'Hermes restoration failed.' }
+if ((Get-Content $envFile) -ne "OPENROUTER_API_KEY=$key" -or (Get-Content $yaml -Raw) -match '127\.0\.0\.1|CLOAK_REF_|CREDLOOP-') { throw 'Hermes restoration failed.' }
 $providers = (Get-Content $custom -Raw | ConvertFrom-Json).providers.PSObject.Properties
 $slots = @($providers | ForEach-Object Value)
 if ($slots.Count -ne 1 -or $slots[0].options.apiKey -ne $key -or $slots[0].options.baseURL -ne 'https://openrouter.ai/api/v1') { throw 'ZCode restoration failed.' }

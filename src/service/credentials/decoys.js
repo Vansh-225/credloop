@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const path = require('node:path');
+const { generateReference } = require('../../cloak-core/reference');
 const fs = require('node:fs');
 const { atomicWriteFileSync } = require('../../cloak-core/filelock');
 
@@ -53,7 +54,7 @@ function createCredentialsDecoys({
       if (!decoyWorldCreds) {
         decoyWorldCreds = DECOY_PROVIDERS.map((p, i) => ({
           id: 'cred_' + crypto.randomBytes(12).toString('hex'),
-          reference: `CLOAK_REF_${p.toUpperCase()}_${crypto.randomBytes(16).toString('hex')}`,
+          reference: generateReference(p),
           provider: p,
           status: 'active',
           decoy: false,
