@@ -188,9 +188,9 @@ class SecretStore {
     // silently, orphaning every credential. refuse, never mint over existing data.
     if (fs.existsSync(this.storePath) && !fs.existsSync(this.dpapiPath) && !fs.existsSync(this.weakKeyPath)) {
       throw new Error('vault-reinit-refused: ' + this.storePath + ' exists but its master key file '
-        + '(master.key.dpapi / master.key.weak-fallback) is missing. Cloak will NOT mint a new key '
+        + '(master.key.dpapi / master.key.weak-fallback) is missing. CredLoop will NOT mint a new key '
         + 'silently — that would orphan every stored credential. Restore the key file from backup, '
-        + 'run `cloak doctor` to diagnose, or delete the vault ONLY if you accept losing the stored secrets.');
+        + 'run `credloop doctor` to diagnose, or delete the vault ONLY if you accept losing the stored secrets.');
     }
     if (!this.preferWeak && fs.existsSync(this.dpapiPath)) {
       this.masterKey = dpapiUnwrap(fs.readFileSync(this.dpapiPath));
@@ -207,7 +207,7 @@ class SecretStore {
       } catch (e) {
         // M24 (audit 2026-11-12): no silent downgrade to a plaintext key, preferWeak has to ask for it.
         throw new Error('master-key-wrap-failed: the vault master key could not be wrapped with '
-          + 'DPAPI (CurrentUser) on this machine — ' + (e?.message || e) + '. Cloak will NOT fall '
+          + 'DPAPI (CurrentUser) on this machine — ' + (e?.message || e) + '. CredLoop will NOT fall '
           + 'back to a plaintext master key file unless that is explicitly requested.');
       }
     } else {

@@ -12,7 +12,7 @@ function createCredentialsOutgoing({
       // M3 (audit 2026-11-12): admin scope only. answers "does this text contain a stored secret".
       if (scope !== 'admin') {
         logger.security('verify-outgoing-denied', { scope });
-        return sendJson(res, 403, { error: 'admin_only', hint: 'The leak check is an administrator tool — open Cloak with the admin link.' });
+        return sendJson(res, 403, { error: 'admin_only', hint: 'The leak check is an administrator tool — open CredLoop with the admin link.' });
       }
       const rb = await readBody(req, JSON_BODY_LIMIT);
       if (!rb.ok) return sendJson(res, 413, { error: 'body_too_large' });

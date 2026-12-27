@@ -164,7 +164,7 @@ async function startService(options = {}) {
     if (markerError && options.allowInlineFallback !== true) {
       throw new Error('ISOLATED-VAULT GUARD: ' + markerPath + ' exists but is unreadable/corrupt ('
         + String(markerError?.message || markerError).slice(0, 120)
-        + '). Refusing to guess the vault mode — run `cloak doctor` to diagnose, restore the marker, '
+        + '). Refusing to guess the vault mode — run `credloop doctor` to diagnose, restore the marker, '
         + 'or pass --allow-inline-fallback explicitly to accept inline fallback (dev escape hatch).');
     }
     if (marker && marker.mode === 'isolated') {
@@ -217,7 +217,7 @@ async function startService(options = {}) {
   const ISOLATION_SETUP_COMMAND = 'powershell -ExecutionPolicy Bypass -File scripts\\setup-isolation.ps1';
   if (!demo && vaultMode !== 'isolated') {
     logger.security('inline-vault-warning', {
-      message: 'CLOAK IS RUNNING IN INLINE VAULT MODE: a same-user process can read the vault. Enable full isolation from an elevated prompt with ' + ISOLATION_SETUP_COMMAND,
+      message: 'CREDLOOP IS RUNNING IN INLINE VAULT MODE: a same-user process can read the vault. Enable full isolation from an elevated prompt with ' + ISOLATION_SETUP_COMMAND,
       command: ISOLATION_SETUP_COMMAND,
       vaultMode,
     });

@@ -84,7 +84,7 @@
   </div>
   <ul>
     <li><strong><code>/proxy/v1</code>, the credential lane.</strong> Your app authenticates with the reference. The service resolves it in the vault, strips client credentials from the request, injects the real key into the authorization header at forward time, and never follows redirects.</li>
-    <li><strong><code>/llm/anthropic|openai|google</code>, the model lane.</strong> This is what <code>cloak run</code> points an AI CLI at. You keep your own vendor key. The request body is scrubbed before the vendor sees it, so a plain-text key inside model traffic becomes a reference on the way out.</li>
+    <li><strong><code>/llm/anthropic|openai|google</code>, the model lane.</strong> This is what <code>credloop run</code> points an AI CLI at. You keep your own vendor key. The request body is scrubbed before the vendor sees it, so a plain-text key inside model traffic becomes a reference on the way out.</li>
   </ul>
   <p>Both lanes fail closed. An unknown reference gets <code>401 invalid_reference</code>, a revoked one gets <code>410 reference_revoked</code>, and an uncloaked likely secret under strict mode blocks the request instead of forwarding it.</p>
 </div>

@@ -284,7 +284,7 @@ test('cloak run: an out-of-range --port is refused before any service starts', (
   });
   assert.equal(r.status, 2, `an invalid port exits 2 (got ${r.status}: ${r.stderr || r.stdout})`);
   assert.match(String(r.stderr), /--port must be an integer between 1024 and 65535/);
-  assert.doesNotMatch(String(r.stdout), /Cloak session active/, 'no service was started');
+  assert.doesNotMatch(String(r.stdout), /(?:CredLoop|Cloak) session active/, 'no service was started');
 });
 }
 

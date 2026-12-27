@@ -139,7 +139,7 @@ async function runScan({ paths = [], fix = false, yes = false, dataDir = null, s
   const vaultMode = detectVaultMode(dir);
   if (vaultMode === 'isolated') {
     throw new Error('scan-isolated-vault: the vault on this machine is ISOLATED (SYSTEM-owned; '
-      + path.join(dir, 'mode.json') + ' marks isolation) — cloak scan must not open or create an inline vault. '
+      + path.join(dir, 'mode.json') + ' marks isolation) — credloop scan must not open or create an inline vault. '
       + 'Run the scan through the service instead: open the composer and use "Scan now" (App Matrix), '
       + 'or run `node bin/cloak.js doctor`. Nothing was scanned and nothing was changed.');
   }
@@ -209,7 +209,7 @@ async function runScan({ paths = [], fix = false, yes = false, dataDir = null, s
       for (const f of actionable) {
         let ref = storedMap.get(f.value);
         if (!ref) {
-          try { ref = storeDetectedSecret({ registry, store, value: f.value, provider: f.provider, label: 'cloaked by cloak scan' }).reference; storedMap.set(f.value, ref); }
+          try { ref = storeDetectedSecret({ registry, store, value: f.value, provider: f.provider, label: 'cloaked by credloop scan' }).reference; storedMap.set(f.value, ref); }
           catch (e) { stdout(`    ! could not vault line ${f.line} (${e.message}) — left in place`); continue; }
         }
         replacements.push({ start: f.start, end: f.end, reference: ref });
@@ -255,7 +255,7 @@ async function runScan({ paths = [], fix = false, yes = false, dataDir = null, s
     }
   }
   if (burned > 0) {
-    stdout(`  ${burned} key occurrence(s) inside agent session stores — rotate them and purge the store (Cloak cannot unpersist transcripts).`);
+    stdout(`  ${burned} key occurrence(s) inside agent session stores — rotate them and purge the store (CredLoop cannot unpersist transcripts).`);
   }
 
   stdout('');

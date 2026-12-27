@@ -1484,6 +1484,14 @@ test('drift (i) popup opens leftward from the actions lane, never widening the t
   assert.doesNotMatch(pop[0], /(?<!-)left\s*:/, 'no left anchor left behind');
 });
 
+test('CredLoop service status uses the current product name', () => {
+  for (const file of ['index.html', 'composer.js', 'features/diagnostics/index.js']) {
+    const source = fs.readFileSync(path.join(__dirname, '../../src/composer', file), 'utf8');
+    assert.doesNotMatch(source, /\bcloak service/i, file);
+    assert.match(source, /CredLoop service/, file);
+  }
+});
+
 test('CredLoop lockup: svg glyphs drawn from the icon construction, gold dots, no font (owner 2026-12-04)', () => {
   const indexSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'composer', 'index.html'), 'utf8');
   assert.match(indexSrc, /class="brand-glyphs" viewBox="-0\.5 0 962\.5 100"/, 'the glyph row keeps AA headroom left of dot1 ink');
@@ -2963,4 +2971,28 @@ require('node:test')('Vault error keeps service details out of toast and skips d
   panel(wrap, 'private', 'Could not pair.');
   panel(wrap, 'admin', null);
   assert.deepEqual(notices, [['Could not pair.', 'err']]);
+});
+
+require('node:test')('CredLoop user guidance uses the current shortcut, commands and release artwork', () => {
+  const fs = require('node:fs');
+  const assert = require('node:assert/strict');
+  const read = file => fs.readFileSync(require('node:path').join(__dirname, '../..', file), 'utf8');
+  const readme = read('README.md');
+  assert.doesNotMatch(readme, /^Formerly Cloak/m);
+  assert.match(read('src/composer/docs/reference.html'), /CredLoop<\/strong> desktop shortcut/);
+  assert.doesNotMatch(read('src/service/appCloak.js'), /Cloak refused the probe|rejected Cloak/);
+  assert.doesNotMatch(read('src/service/transport/peers.js'), /Shield from Cloak/);
+  for (const name of ['dashboard.png', 'playground.gif']) {
+    const bytes = fs.readFileSync(require('node:path').join(__dirname, '../../assets', name));
+    const digest = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+    assert.ok(readme.includes('assets/' + name + '?preview=' + digest.slice(0, 12) + ')'), name);
+  }
+  for (const file of ['src/composer/composer.js', 'bin/cloak-run.js', 'bin/cloak-surface.js',
+    'src/service/consumerInstall.js', 'src/service/credentials/routes.js', 'src/service/doctor.js',
+    'src/composer/docs/agents.html', 'src/composer/docs/reference.html']) {
+    const lines = read(file).split(/\r?\n/).filter(line => !/^\s*(?:\/\/|\*|\/\*)/.test(line));
+    for (const line of lines) {
+      assert.doesNotMatch(line, /"Cloak" desktop|\bCloak (?:service|session|reference|cannot)|\bcloak (?:run|setup|doctor|surface|shield|mcp)\b/, file);
+    }
+  }
 });

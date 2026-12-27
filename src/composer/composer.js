@@ -909,7 +909,7 @@
     let copy = '';
     if (stateName === 'error') {
       copy = text === 'no capability'
-        ? 'This page has no capability for this boot — open CredLoop with the "Cloak" desktop shortcut. Secret storage is unavailable.'
+        ? 'This page has no capability for this boot — open CredLoop with the "CredLoop" desktop shortcut. Secret storage is unavailable.'
         : 'CredLoop service is unreachable — composer actions are paused until it returns.';
     } else if (stateName === 'checking') {
       copy = 'Connecting to the CredLoop service…';
@@ -1002,7 +1002,7 @@
       err.status = status;
       throw err;
     }
-    setService('ok', 'cloak service connected');
+    setService('ok', 'CredLoop service connected');
     receiveShieldCopy(body.shieldCapture, undefined, request);
     welcomeUser(body);
     if (typeof body.shieldConnected === 'boolean') state.shieldConnected = body.shieldConnected;
@@ -1028,14 +1028,14 @@
   }
 
   async function checkService() {
-    setService('checking', 'cloak service is connecting…');
+    setService('checking', 'CredLoop service is connecting…');
     await loadClientToken();
     if (state.apiToken) {
       loadVersion(); // security-v2: the version pill needs the page token, re-run after the handshake
       connectScanEvents(); // self-heal the wake lane after a re-handshake (idempotent)
       try { await fetchStatus(); return; } catch (e) {
         if (e.status !== 401 && e.status !== 403) {
-          setService('error', 'cloak service unreachable');
+          setService('error', 'CredLoop service unreachable');
           setStatus('error', 'CredLoop service unreachable — secret storage and verified sending are unavailable. The page will retry with its existing token.');
           return;
         }
@@ -1053,7 +1053,7 @@
     try {
       await fetchStatus();
     } catch {
-      setService('error', 'cloak service unreachable');
+      setService('error', 'CredLoop service unreachable');
       setStatus('error', 'CredLoop service unreachable — secret storage and verified sending are unavailable.');
     }
   }

@@ -272,3 +272,47 @@ test('first CredLoop promotion only replaces the npm staging placeholder after a
   assert.equal(tags.latest, version);
   assert.throws(() => archiveIntegrity({ cloaksecret: { id: 'cloaksecret@' + version, integrity: 'sha512-test' } }, version));
 });
+
+test('release checks the published installer on disposable Windows and retries MCP publishing', () => {
+  const read = name => require('node:fs').readFileSync('.github/workflows/' + name + '.yml', 'utf8');
+  const workflow = read('npm-beta');
+  assert.match(workflow, /windows-lifecycle:\s+needs: publish\s+uses: \.\/\.github\/workflows\/windows-lifecycle.yml/);
+  assert.match(workflow, /for attempt in 1 2 3/);
+  const win = read('windows-lifecycle');
+  for (const token of ['workflow_call:', 'windows-2025', 'github-hosted', 'Get-FileHash', 'Rollback exit', 'Hermes restoration failed', 'current.exe', 'ProductVersion']) assert.ok(win.includes(token), token);
+  assert.doesNotMatch(win, /contents: write|id-token: write|\\29\.exe/);
+});
+
+test('next production bump synchronizes both MCP version fields without rewriting other metadata', () => {
+  const { syncMcpVersion } = require('../../scripts/bump-version.js');
+  const template = require('../../src/mcp/server.json');
+  const raw = JSON.stringify(template, null, 2);
+  const next = '0.9.99-beta.1';
+  assert.equal(syncMcpVersion(raw, next), raw.replaceAll(template.version, next));
+  assert.throws(() => syncMcpVersion('{}', next));
+});
+
+test('compact lock leaves package and MCP untouched during a production bump', t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { execFileSync, spawnSync } = require('node:child_process');
+  const cwd = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'credloop-bump-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const env = { ...process.env };
+  for (const key of ['GIT_INDEX_FILE', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR']) delete env[key];
+  const git = (...args) => execFileSync('git', args, { cwd, env, stdio: 'pipe' });
+  git('init', '-q');
+  fs.mkdirSync(path.join(cwd, 'src/mcp'), { recursive: true });
+  const write = (file, data) => fs.writeFileSync(path.join(cwd, file), JSON.stringify(data, null, 2));
+  write('package.json', { version });
+  fs.writeFileSync(path.join(cwd, 'package-lock.json'), JSON.stringify(lock));
+  write('src/mcp/server.json', { version, packages: [{ version }] });
+  git('add', '.');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture');
+  write('src/edit.js', 1);
+  git('add', 'src/edit.js');
+  const result = spawnSync(process.execPath, [require.resolve('../../scripts/bump-version.js'), '--dir', cwd, '--hook'], { cwd, env });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr.toString(), /expected 2 version field/);
+  assert.equal(git('diff', 'HEAD', '--name-only').toString().trim(), 'src/edit.js');
+});

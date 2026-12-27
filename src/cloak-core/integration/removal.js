@@ -67,7 +67,7 @@ async function prepareRemoval(url, { out = console.log, confirm, call, selection
     for (const row of remaining) out('Still needs review: ' + label(row.app));
     return !remaining.length;
   } catch {
-    out('Setup retained. Check the running Cloak service and rescan Vault. Earlier restores may have completed.');
+    out('Setup retained. Check the running CredLoop service and rescan Vault. Earlier restores may have completed.');
     return false;
   }
 }

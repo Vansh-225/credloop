@@ -49,14 +49,14 @@ const createComposerShield = ({
         // toggle stays ON because that is the truth about the master; the label carries the
         // pause so the switch never claims protection the Shield is not providing.
         label = 'Shield ON · paused';
-        title = 'Clipboard cloak is PAUSED from the tray icon — copies are left untouched. Click to stop the Shield, or resume from the tray.';
+        title = 'Clipboard Shield is PAUSED from the tray icon — copies are left untouched. Click to stop the Shield, or resume from the tray.';
       } else {
         label = 'Shield ON';
-        title = 'Clipboard cloak is on — click to stop the Shield (tray icon disappears).';
+        title = 'Clipboard Shield is on — click to stop the Shield (tray icon disappears).';
       }
     } else {
       ds = 'off'; label = 'Shield OFF';
-      title = 'Clipboard cloak is off (the Shield process keeps running) — click to turn clipboard cloak on, stop the Shield, or open the tray icon.';
+      title = 'Clipboard Shield is off (the Shield process keeps running) — click to turn Clipboard Shield on, stop the Shield, or open the tray icon.';
     }
     btn.dataset.state = ds;
     if (ds === 'unknown') btn.removeAttribute('aria-pressed'); // never assert a state we do not know

@@ -21,7 +21,7 @@ const { createHistoryStore } = require('../src/cloak-core/history');
 const { createSealedHistory } = require('../src/cloak-core/alarmSeal');
 
 const USAGE = [
-  'Usage: cloak surface <list|enroll|revoke>',
+  'Usage: credloop surface <list|enroll|revoke>',
   '  list                              show the operative manifest',
   '  enroll <app> --from <vendor-file> [--yes]',
   '  revoke <app>',
@@ -75,7 +75,7 @@ async function enrollCommand(rest, ctx) {
   const app = positional(rest, 'enroll');
   const from = flagValue(rest, '--from');
   const yes = rest.includes('--yes');
-  if (!app || !from) { ctx.err('Usage: cloak surface enroll <app> --from <vendor-file> [--yes]'); return 2; }
+  if (!app || !from) { ctx.err('Usage: credloop surface enroll <app> --from <vendor-file> [--yes]'); return 2; }
   let text;
   try { text = fs.readFileSync(from, 'utf8'); } catch { ctx.err('Cannot read vendor file: ' + from); return 2; }
   let parsed;
@@ -89,7 +89,7 @@ async function enrollCommand(rest, ctx) {
   }
   printPlan(parsed, target, ctx.out);
   if (target.mode === 'isolated' && !target.serviceUrl) {
-    ctx.err('Refused: mode.json has no loopback serviceUrl; cannot reach the Cloak service.');
+    ctx.err('Refused: mode.json has no loopback serviceUrl; cannot reach the CredLoop service.');
     return 2;
   }
   if (!yes && !(await ask('Enroll these entries? [y/N] ', ctx))) { ctx.out('Nothing enrolled.'); return 1; }
@@ -102,7 +102,7 @@ async function enrollCommand(rest, ctx) {
     } catch (e) { ctx.err('Enrollment failed: ' + e.message); return 1; }
   }
   const key = ctx.sealKey !== undefined ? ctx.sealKey : vaultKey(ctx.dataDir);
-  if (!key) { ctx.err('Refused: no vault at ' + ctx.dataDir + ' (start Cloak once so the master key exists).'); return 2; }
+  if (!key) { ctx.err('Refused: no vault at ' + ctx.dataDir + ' (start CredLoop once so the master key exists).'); return 2; }
   try {
     const res = enrollSurface({ manifestPath: target.path, app, from, entries: parsed, key, now: ctx.now });
     ctx.out(`[+] Enrolled ${res.entries.length} entr${res.entries.length === 1 ? 'y' : 'ies'} in ${res.path}`);
@@ -115,7 +115,7 @@ async function listCommand(ctx) {
   const target = resolveSurfacePath(ctx.dataDir);
   if (target.error) { ctx.err('Refused: ' + target.error); return 2; }
   if (target.mode === 'isolated') {
-    if (!target.serviceUrl) { ctx.err('Refused: mode.json has no loopback serviceUrl; cannot reach the Cloak service.'); return 2; }
+    if (!target.serviceUrl) { ctx.err('Refused: mode.json has no loopback serviceUrl; cannot reach the CredLoop service.'); return 2; }
     try {
       const res = await serviceCall(target.serviceUrl, 'GET', '/admin/surface', null, ctx.fetchImpl);
       ctx.out('Manifest: ' + (res.path || target.path) + ' (isolated)');
@@ -136,11 +136,11 @@ async function listCommand(ctx) {
 
 async function revokeCommand(rest, ctx) {
   const app = positional(rest, 'revoke');
-  if (!app) { ctx.err('Usage: cloak surface revoke <app>'); return 2; }
+  if (!app) { ctx.err('Usage: credloop surface revoke <app>'); return 2; }
   const target = resolveSurfacePath(ctx.dataDir);
   if (target.error) { ctx.err('Refused: ' + target.error); return 2; }
   if (target.mode === 'isolated') {
-    if (!target.serviceUrl) { ctx.err('Refused: mode.json has no loopback serviceUrl; cannot reach the Cloak service.'); return 2; }
+    if (!target.serviceUrl) { ctx.err('Refused: mode.json has no loopback serviceUrl; cannot reach the CredLoop service.'); return 2; }
     try {
       const res = await serviceCall(target.serviceUrl, 'POST', '/admin/surface/revoke', { app }, ctx.fetchImpl);
       ctx.out(res.removed ? `[+] Removed ${res.removed} entr${res.removed === 1 ? 'y' : 'ies'} for ${app}.` : `No entries for ${app}.`);
@@ -149,7 +149,7 @@ async function revokeCommand(rest, ctx) {
   }
   const store = ctx.sealKey !== undefined && ctx.history !== undefined ? null : openVault(ctx.dataDir);
   if (!store && (ctx.sealKey === undefined || ctx.history === undefined)) {
-    ctx.err('Refused: no vault at ' + ctx.dataDir + ' (start Cloak once so the master key exists).');
+    ctx.err('Refused: no vault at ' + ctx.dataDir + ' (start CredLoop once so the master key exists).');
     return 2;
   }
   try {

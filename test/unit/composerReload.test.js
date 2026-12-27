@@ -282,3 +282,13 @@ test('background refresh ignores scan timestamps but notices changes to apps and
   assert.equal(sameScanContent(old, fresh), false);
   assert.equal(sameScanContent(null, fresh), false);
 });
+
+test('History labels the built-in actor CredLoop without changing stored evidence', () => {
+  const renderRow = historyRowsFixture();
+  for (const actor of ['Cloak', 'Another app']) {
+    const activity = { actor, type: 'scans', action: 'deep-scan' };
+    const row = renderRow({ id: 'scan', kind: 'operation', activity, event: { action: 'deep-scan' } });
+    assert.ok(nodeText(row).includes(actor === 'Cloak' ? 'CredLoop' : actor));
+    assert.equal(activity.actor, actor);
+  }
+});

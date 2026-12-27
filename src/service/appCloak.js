@@ -43,8 +43,8 @@ function updateConfigVersion(k, file) {
 // owner ask 2026-12-09: the surfaced wording for a vendor refusal. fixed words of our own
 // (F02-4: never vendor text), attached to every auth-rejected skip so the reader knows the
 // refusal came FROM the vendor across a delivered request, never from Cloak blocking it.
-const CLOAK_REFUSED_PROBE = 'Cloak refused the probe before forwarding it.';
-const VENDOR_REJECTED_HINT = 'The provider rejected Cloak’s probe. Check the endpoint, API type and key before trying Fix again.';
+const CLOAK_REFUSED_PROBE = 'CredLoop refused the probe before forwarding it.';
+const VENDOR_REJECTED_HINT = 'The provider rejected CredLoop’s probe. Check the endpoint, API type and key before trying Fix again.';
 
 // WP4 (owner R1 2026-12-07): a model-shaped 400 means the key passed auth (F02-4).
 function isModelShaped400(text) {

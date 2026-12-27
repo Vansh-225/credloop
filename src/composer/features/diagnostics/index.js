@@ -47,7 +47,7 @@ const bindComposerDiagnostics = ({
         : 'Vault storage: portable — the key is a plain file beside the encrypted data, so a copied vault folder decrypts on another machine.',
       vault: check.status === 'ok'
         ? 'Vault opens; every stored credential can be decrypted.'
-        : 'Some stored credentials fail to decrypt or are missing — run "cloak doctor" for the full probe.',
+        : 'Some stored credentials fail to decrypt or are missing — run "credloop doctor" for the full probe.',
     };
     const mapped = plain[check.id];
     if (mapped) return check.hint ? `${mapped} ${check.hint}` : mapped;
@@ -77,9 +77,9 @@ const bindComposerDiagnostics = ({
           body.checks.some(check => !check || typeof check.id !== 'string' || !['ok', 'warn', 'fail'].includes(check.status))) {
         const err = document.createElement('div');
         err.className = 'diag-row';
-        err.textContent = `Diagnostics failed (${body?.error || status}) — try again, or run cloak doctor in a terminal for the full probe.`;
+        err.textContent = `Diagnostics failed (${body?.error || status}) — try again, or run credloop doctor in a terminal for the full probe.`;
         card.appendChild(err);
-        const message = 'Diagnostics failed. Try again or run cloak doctor.';
+        const message = 'Diagnostics failed. Try again or run credloop doctor.';
         toast(message, 'err');
       } else {
         const issues = body.checks.filter(check => check.status !== 'ok');
@@ -107,7 +107,7 @@ const bindComposerDiagnostics = ({
       const err = document.createElement('div');
       err.className = 'diag-row';
       err.textContent = error.message === 'service-action-timeout'
-        ? 'Diagnostics timed out. Try again, or run cloak doctor in a terminal.'
+        ? 'Diagnostics timed out. Try again, or run credloop doctor in a terminal.'
         : 'Diagnostics failed — the CredLoop service is unreachable.';
       card.appendChild(err);
       toast(err.textContent, 'err');
@@ -138,7 +138,7 @@ const bindComposerDiagnostics = ({
   const RESTART_TIMEOUT_MS = 15000;
 
   function setServicePillRestarting() {
-    setService('restarting', 'restarting the cloak service…');
+    setService('restarting', 'restarting the CredLoop service…');
   }
 
   async function restartReturn() {
@@ -183,7 +183,7 @@ const bindComposerDiagnostics = ({
         } catch { /* still down */ }
       }
       if (!back) {
-        setService('error', 'cloak service unreachable');
+        setService('error', 'CredLoop service unreachable');
         setStatus('error', 'The service did not come back within 15 s — it may still be starting. Use Retry restart.');
         toast('The service did not come back within 15 s. Check the service window; Retry restart is available.', 'err');
         btn.textContent = 'Retry restart'; // the one retry the contract promises

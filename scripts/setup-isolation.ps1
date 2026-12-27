@@ -37,7 +37,7 @@ function New-Hex([int]$bytes) {
   ($b | ForEach-Object { $_.ToString('x2') }) -join ''
 }
 
-Write-Host '=== Cloak vault isolation setup ==='
+Write-Host '=== CredLoop vault isolation setup ==='
 Write-Host "Repo: $Repo"
 
 # 0. Pre-flight

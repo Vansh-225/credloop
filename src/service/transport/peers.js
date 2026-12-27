@@ -56,7 +56,7 @@ function createTransportPeers({
         ok: false,
         error: 'ack_peer_unpinned',
         reason: 'broker-free-at-boot',
-        hint: 'Nothing held the Shield broker port when Cloak started, so this session has no pinned Shield. Start the Shield from Cloak\u2019s own toggle (not the desktop shortcut) and reveal works again.',
+        hint: 'Nothing held the Shield broker port when CredLoop started, so this session has no pinned Shield. Start the Shield from CredLoop\u2019s own toggle (not the desktop shortcut) and reveal works again.',
       };
     }
     if (peer.pid !== pin.pid) {

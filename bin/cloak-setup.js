@@ -236,7 +236,7 @@ function readSetupMark() {
 function eraseSetupMark() { try { fs.rmSync(SETUP_MARK); } catch { } }
 
 // ---- MCP auto-registration (Phase 4 item 5, Layer 2) --------------------------------------
-// Each supported harness gets the cloak MCP server registered in its own config format, with
+// Each supported harness gets the CredLoop MCP server registered in its own config format, with
 // a backup taken first. The entry passes the COMMAND ONLY — never a secret (Security
 // architecture 2.0, ): the MCP process reads its own DPAPI-wrapped
 // mcp-token.json from the data dir, so harness configs hold no token at all and the
@@ -353,15 +353,15 @@ function undoMcpFile({ written: file, backup, backupHash, block, entry }) {
   let next;
   if (block || file.endsWith('.toml')) {
     if (!/^\s*\[mcp_servers\.cloak[.\]]/m.test(current)) return;
-    if (!block || current.split(block).length !== 2) throw new Error('Review changed Cloak TOML registration');
+    if (!block || current.split(block).length !== 2) throw new Error('Review changed CredLoop TOML registration');
     next = current.replace(block, '');
-    if (/^\s*\[mcp_servers\.cloak[.\]]/m.test(next)) throw new Error('Extra Cloak table');
+    if (/^\s*\[mcp_servers\.cloak[.\]]/m.test(next)) throw new Error('Extra CredLoop table');
   } else {
     const json = JSON.parse(current);
     const installed = json.mcpServers?.cloak;
     if (!installed) return;
     const expected = entry || mcpServerEntry();
-    if (!require('node:util').isDeepStrictEqual(installed, expected)) throw new Error('Review changed Cloak MCP entry');
+    if (!require('node:util').isDeepStrictEqual(installed, expected)) throw new Error('Review changed CredLoop MCP entry');
     delete json.mcpServers.cloak;
     const prior = JSON.parse(original || '{}');
     if (!prior.mcpServers && !Object.keys(json.mcpServers).length) delete json.mcpServers;
@@ -524,7 +524,7 @@ function undoSkillInstall() {
 }
 
 function applySetup({ port = 8787, out = console.log } = {}) {
-  if (process.platform !== 'win32') { out('cloak setup is Windows-only for now.'); return 1; }
+  if (process.platform !== 'win32') { out('credloop setup is Windows-only for now.'); return 1; }
   // The port is interpolated into the startup VBS command line: validate at this boundary
   // too (cloak.js validates first, but applySetup is exported and called directly).
   if (parsePort(port) === null) {
@@ -550,7 +550,7 @@ function applySetup({ port = 8787, out = console.log } = {}) {
   // from its skills dir; harnesses without a skills dir keep the AGENTS.md stub channel.
   const skillRun = installSkillsEverywhere();
   markSetup(found, pathState, startup, mcpResults, skillRun);
-  if (found.length === 0) out('No AI CLIs found on PATH — nothing to shim (cloak still protects anything you run through `cloak run -- ...`).');
+  if (found.length === 0) out('No AI CLIs found on PATH — nothing to shim (CredLoop still protects anything you run through `credloop run -- ...`).');
   for (const s of written) out(`Shim installed: ${s}`);
   out(`PATH ${pathState === 'already' ? 'already contains' : (pathState === 'added' ? 'now contains' : 'could NOT be updated — manual step required')}: ${SHIM_DIR}`);
   out(`Startup registration written: ${startup}`);
@@ -566,9 +566,9 @@ function applySetup({ port = 8787, out = console.log } = {}) {
     else out(`Agent skill [${r.skill}]: ${r.result}`);
   }
   if ((skillRun.results || []).some(r => r.result === 'not-installed')) {
-    out('Agent skills not installed: no Claude Code directory found. Harnesses without a skills dir keep the AGENTS.md stub channel (`cloak agents-stub`).');
+    out('Agent skills not installed: no Claude Code directory found. Harnesses without a skills dir keep the AGENTS.md stub channel (`credloop agents-stub`).');
   }
-  out('Restart the terminal so PATH takes effect, and restart MCP harnesses so they pick up the cloak server. `cloak uninstall-setup` reverses everything.');
+  out('Restart the terminal so PATH takes effect, and restart MCP harnesses so they pick up the CredLoop server. `credloop uninstall-setup` reverses everything.');
   return 0;
 }
 
@@ -586,7 +586,7 @@ function canUndoSetup() {
 }
 
 function revertSetup({ out = console.log } = {}) {
-  if (process.platform !== 'win32') { out('cloak uninstall-setup is Windows-only for now.'); return 1; }
+  if (process.platform !== 'win32') { out('credloop uninstall-setup is Windows-only for now.'); return 1; }
   const mark = readSetupMark();
   if (!canUndoSetup() || !undoMcpRegistration() || !undoSkillInstall() || !undoShims(mark)) {
     out('Setup record missing or files changed. Keep backups and review setup before retrying.');

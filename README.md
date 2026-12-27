@@ -1,7 +1,5 @@
 # CredLoop
 
-Formerly Cloak. The `credloop` package also provides the `cloak` command for existing scripts.
-
 [![Windows tests](https://github.com/kentnguyen02/credloop/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kentnguyen02/credloop/actions/workflows/test.yml)
 [![npm latest](https://img.shields.io/npm/v/credloop/latest?label=npm%20latest&color=cb3837)](https://www.npmjs.com/package/credloop?activeTab=versions)
 [![GitHub release](https://img.shields.io/github/v/release/kentnguyen02/credloop?include_prereleases&label=GitHub%20release&color=2563eb)](https://github.com/kentnguyen02/credloop/releases)
@@ -22,7 +20,7 @@ lets agents check references and install connections you approve in the dashboar
 
 [Website](https://credloop.pages.dev/) · [Install](#install-the-beta-with-npm) · [Try the Playground](#see-what-changes) · [Recovery][support] · [Security][security]
 
-![CredLoop dashboard in a clean demo profile, with key setup on the left and protection status on the right](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/dashboard.png?preview=b895417b)
+![CredLoop dashboard in a clean demo profile, with key setup on the left and protection status on the right](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/dashboard.png?preview=c80423aa0c86)
 
 ## Install the beta with npm
 
@@ -38,7 +36,7 @@ npm install -g credloop@latest
 credloop --help
 ```
 
-**Windows installer:** Look for the unsigned `CredLoop-Setup-x64.exe` (previously `Cloak-Setup-x64.exe`) and its matching SHA-256 file in Windows releases. Setup requires Node.js x64 in Program Files.
+**Windows installer:** Look for the unsigned `CredLoop-Setup-x64.exe` and its matching SHA-256 file in Windows releases. Setup requires Node.js x64 in Program Files.
 
 **Before setup:** `credloop setup` changes your user PATH, configures startup, and registers integrations for supported tools it finds.
 Use one installation method per Windows profile.
@@ -55,7 +53,7 @@ If the service is already running, open the dashboard instead of starting a seco
 
 Open **Docs > Playground > Demo D: Compare app configurations**. This example uses mock data. You don't need a provider key.
 
-![Playground simulation comparing an exposed key, a protected reference, a mismatched provider URL and the corrected pair](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/playground.gif)
+![Playground simulation comparing an exposed key, a protected reference, a mismatched provider URL and the corrected pair](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/playground.gif?preview=7a5bb2e48cf0)
 
 | State | What the app stores | Where it sends requests |
 | --- | --- | --- |

@@ -20,7 +20,7 @@ const DEEP_SCAN_REASONS = Object.freeze({
   'service-owner': 'Open Desktop under your account, then rescan to confirm its local process.',
   'service-permission': 'Check your account permissions, then restart Desktop and rescan.',
   'service-unavailable': 'Open Desktop and wait for its local service, then rescan.',
-  'service-api': 'Update Cloak to read this service response, then rescan.',
+  'service-api': 'Update CredLoop to read this service response, then rescan.',
   'service-limit': 'The local service returned too much data. Narrow the provider or model list, then rescan.',
   'service-changed': 'The local service changed during the scan. Rescan apps.',
   'config-changed': 'A selected file changed during the scan. Rescan apps.',

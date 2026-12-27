@@ -92,7 +92,7 @@ function createSystemRoutes({
         summary: shieldCheck.summary,
         ...(shieldCheck.hint ? { hint: shieldCheck.hint } : {}),
       });
-      const note = 'Service-side checks only. The isolation boundary probe is a USER-context check and lives in `cloak doctor` (run it non-elevated). No secret material is reported — statuses, counts and names only.';
+      const note = 'Service-side checks only. The isolation boundary probe is a USER-context check and lives in `credloop doctor` (run it non-elevated). No secret material is reported — statuses, counts and names only.';
       logger.event('service-diagnostics', { checks: checks.length });
       return sendJson(res, 200, { checks, note });
     }
@@ -105,7 +105,7 @@ function createSystemRoutes({
       // M5 (audit 2026-11-12): admin only. a restart wipes in-memory reveal grants and rate limits.
       if (scope !== 'admin') {
         logger.security('service-restart-denied', { scope });
-        return sendJson(res, 403, { error: 'admin_only', hint: 'Restarting the service is an administrator action — open Cloak with the admin link.' });
+        return sendJson(res, 403, { error: 'admin_only', hint: 'Restarting the service is an administrator action — open CredLoop with the admin link.' });
       }
       if (!runsAsTask) {
         logger.security('service-restart-refused', { reason: 'inline-mode' });

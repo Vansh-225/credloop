@@ -61,7 +61,7 @@ function createInstaller({ ctx, keyIdSecret, scan, computeRouting, cloakOneKey, 
     if (builtin && !(pairedYaml || rules)) return { status: 'skipped', error: 'slot-unavailable' };
     if (protocol === 'anthropic' && !layout && !pairedYaml && !rules) {
       return { status: 'skipped', error: 'unsupported-protocol',
-        detail: 'Cloak cannot verify that this app supports the selected API for a new provider.' };
+        detail: 'CredLoop cannot verify that this app supports the selected API for a new provider.' };
     }
     if (layout?.desktop && !requestedModel) return { status: 'skipped', error: 'model-required', detail: 'Choose a model before installing.' };
     if (protocol && layout && !layout.desktop && !layout.model) {
@@ -123,7 +123,7 @@ function createInstaller({ ctx, keyIdSecret, scan, computeRouting, cloakOneKey, 
   async function installOne(app, options, changes) {
     const { rec, value, supplied, wantedName, confirmReplacement, referenceByApp } = options;
     const skip = (error, detail) => ({ status: 'skipped', error, detail });
-    if (app?.providerLayout?.error) return skip(app.providerLayout.error, 'Cloak cannot safely edit these provider settings.');
+    if (app?.providerLayout?.error) return skip(app.providerLayout.error, 'CredLoop cannot safely edit these provider settings.');
     if (!app || app.missing || app.needsApproval || app.accountOnly || app.tier === 'uncloak') {
       return skip('config-not-editable', app?.tierReason);
     }
@@ -214,7 +214,7 @@ function createInstaller({ ctx, keyIdSecret, scan, computeRouting, cloakOneKey, 
         return skip('no-matching-key', 'This endpoint is already configured with another key. Its settings were kept.');
       }
       if (keys.length && !app.cloakEligibility?.createShape) {
-        return skip('no-matching-key', 'No matching provider slot was found and Cloak cannot safely add one in this app.');
+        return skip('no-matching-key', 'No matching provider slot was found and CredLoop cannot safely add one in this app.');
       }
       if (!keys.length && app.cloakEligibility?.installable === false && !app.cloakEligibility.createShape) {
         return skip('insert-shape-unknown', 'Cannot verify where this app accepts a new provider.');

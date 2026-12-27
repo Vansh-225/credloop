@@ -67,8 +67,8 @@ function parseArgs(argv) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.command.length === 0) {
-    console.error('Usage: cloak run [--autocloak on|off|strict] -- <ai-cli> [args...]');
-    console.error('Example: cloak run -- gemini');
+    console.error('Usage: credloop run [--autocloak on|off|strict] -- <ai-cli> [args...]');
+    console.error('Example: credloop run -- gemini');
     process.exit(2);
   }
 
@@ -82,7 +82,7 @@ async function main() {
     });
   } catch (e) {
     // Fail closed: never launch the AI CLI without the protective layer.
-    console.error('Cloak: REFUSING to start — the protective service could not start (fail closed).');
+    console.error('CredLoop: REFUSING to start — the protective service could not start (fail closed).');
     console.error('  Reason:', e.message);
     process.exit(1);
   }
@@ -90,7 +90,7 @@ async function main() {
   const base = `http://127.0.0.1:${svc.port}`;
   const childEnv = buildSessionEnv(base);
 
-  console.log(`Cloak session active (port ${svc.port}, autocloak=${svc.ctx.autocloakMode}).`);
+  console.log(`CredLoop session active (port ${svc.port}, autocloak=${svc.ctx.autocloakMode}).`);
   console.log(`  Model traffic: ${base}/llm/{openai,anthropic,google} — scrubbed before the vendor sees it.`);
   console.log(`  Launching: ${opts.command.join(' ')}`);
 
@@ -115,7 +115,7 @@ async function main() {
   process.on('SIGTERM', shutdown);
 
   child.on('error', async (e) => {
-    console.error(`Cloak: failed to launch "${opts.command[0]}":`, e.message);
+    console.error(`CredLoop: failed to launch "${opts.command[0]}":`, e.message);
     await svc.close();
     process.exit(1);
   });
@@ -123,7 +123,7 @@ async function main() {
   child.on('exit', async (code, signal) => {
     const s = svc.ctx.llmStats;
     console.log('');
-    console.log('Cloak session summary:');
+    console.log('CredLoop session summary:');
     console.log(`  Model requests forwarded : ${s.requests}`);
     console.log(`  Stored secrets scrubbed  : ${s.replacements}`);
     console.log(`  New secrets auto-cloaked : ${s.newCloaked}`);

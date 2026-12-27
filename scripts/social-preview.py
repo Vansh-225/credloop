@@ -1,6 +1,6 @@
-"""Render the GitHub social preview card for Cloak.
+"""Render the GitHub social preview card for CredLoop.
 
-Builds a self-contained HTML card (real C·L·O·A·K wordmark pulled from the app's
+Builds a self-contained HTML card (real CredLoop wordmark pulled from the app's
 own header SVG, gold tile icon, dashboard shot) and screenshots it with headless
 Edge at 1280x640. Deterministic and local - no network, no API key.
 
@@ -46,17 +46,10 @@ CARD = """<!doctype html>
           flex-direction:column; justify-content:center; }
 
   .lockup { display:flex; align-items:center; gap:10px; }
-  .tile { width:104px; height:104px; border-radius:26px; overflow:hidden; flex:none;
-          box-shadow:0 14px 34px rgba(0,0,0,.55); }
-  .tile img { width:100%; height:100%; object-fit:cover; display:block; }
-  .word { height:60px; width:auto; display:block; margin-left:-6px;
-          filter: drop-shadow(0 -1px 1px rgba(0,0,0,.85)) drop-shadow(0 1px 0 rgba(226,146,110,.38)); }
-  .word .letter { fill:url(#engraveDark); }
-  .word .dot { fill:url(#gold); }
-  .word .ghost { fill:#d68f58; mix-blend-mode:screen; }
-  .ghost-a { opacity:.55; transform:translate(-0.9px,-0.55px); }
-  .ghost-b { opacity:.42; transform:translate(0.9px,0.55px); }
-
+  .tile { width:52px; height:52px; flex:none; }
+  .tile img { width:100%; display:block; }
+  .word { height:44px; width:auto; margin-left:-6px; }
+  .dot { fill:#ecc455; }
   .hook { margin-top:34px; font-size:41px; line-height:1.22; font-weight:600; color:#f3f6fc;
           letter-spacing:-.5px; }
   .hook em { font-style:normal; color:#f0c24b; }
@@ -75,36 +68,14 @@ CARD = """<!doctype html>
 <div class="left">
   <div class="lockup">
     <div class="tile"><img src="__ICON__" alt=""></div>
-    <svg class="word" viewBox="-0.5 0 570.5 100" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="engraveDark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#39455e"/><stop offset="1" stop-color="#202a3e"/>
-        </linearGradient>
-        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#f4d799"/><stop offset="1" stop-color="#a87d1c"/>
-        </linearGradient>
-        <g id="letters" fill-rule="evenodd">
-          <path transform="translate(31.5 0)" d="M 0,0 H 17 V 73 A 10 10 0 0 0 27,83 H 100 V 100 H 26 A 26 26 0 0 1 0,74 Z"/>
-          <path transform="translate(177.5 0)" d="M 26,0 H 74 A 26 26 0 0 1 100,26 V 74 A 26 26 0 0 1 74,100 H 26 A 26 26 0 0 1 0,74 V 26 A 26 26 0 0 1 26,0 Z M 27,17 H 73 A 10 10 0 0 1 83,27 V 73 A 10 10 0 0 1 73,83 H 27 A 10 10 0 0 1 17,73 V 27 A 10 10 0 0 1 27,17 Z"/>
-          <path transform="translate(323.5 0)" d="M 26,0 H 74 A 26 26 0 0 1 100,26 V 100 H 83 V 83 A 10 10 0 0 0 73,75 H 27 A 10 10 0 0 0 17,83 V 100 H 0 V 26 A 26 26 0 0 1 26,0 Z M 27,17 H 73 A 10 10 0 0 1 83,27 V 48 A 10 10 0 0 1 73,58 H 27 A 10 10 0 0 1 17,48 V 27 A 10 10 0 0 1 27,17 Z"/>
-          <path transform="translate(469.5 0)" d="M 0,0 H 17 V 10 Q 17,20 26.72,17.66 L 100,0 V 17 L 26.72,34.66 Q 17,37 17,47 V 53 Q 17,63 26.72,65.34 L 100,83 V 100 L 26.72,82.34 Q 17,80 17,90 V 100 H 0 Z"/>
-        </g>
-      </defs>
-      <g fill-rule="evenodd">
-        <path class="dot" transform="translate(0 0)" d="M 4,41.5 H 13 A 4 4 0 0 1 17,45.5 V 54.5 A 4 4 0 0 1 13,58.5 H 4 A 4 4 0 0 1 0,54.5 V 45.5 A 4 4 0 0 1 4,41.5 Z"/>
-        <use href="#letters" class="letter"/>
-        <path class="dot" transform="translate(146 0)" d="M 4,41.5 H 13 A 4 4 0 0 1 17,45.5 V 54.5 A 4 4 0 0 1 13,58.5 H 4 A 4 4 0 0 1 0,54.5 V 45.5 A 4 4 0 0 1 4,41.5 Z"/>
-        <path class="dot" transform="translate(292 0)" d="M 4,41.5 H 13 A 4 4 0 0 1 17,45.5 V 54.5 A 4 4 0 0 1 13,58.5 H 4 A 4 4 0 0 1 0,54.5 V 45.5 A 4 4 0 0 1 4,41.5 Z"/>
-        <path class="dot" transform="translate(438 0)" d="M 4,41.5 H 13 A 4 4 0 0 1 17,45.5 V 54.5 A 4 4 0 0 1 13,58.5 H 4 A 4 4 0 0 1 0,54.5 V 45.5 A 4 4 0 0 1 4,41.5 Z"/>
-      </g>
-      <g class="ghost ghost-a"><use href="#letters"/></g>
-      <g class="ghost ghost-b"><use href="#letters"/></g>
+    <svg class="word" viewBox="-0.5 0 962.5 100" xmlns="http://www.w3.org/2000/svg" fill="#d1a184">
+      __GLYPHS__
     </svg>
   </div>
 
-  <div class="hook">Your agent can use<br>your keys. <em>But</em> it can&rsquo;t <em>read</em> them.</div>
+  <div class="hook">Let agents use your APIs.<br><em>Keep keys out of<br>config files.</em></div>
   <div class="rule"></div>
-  <div class="sub">Local encrypted vault &middot; proxy-routed requests &middot; Windows</div>
+  <div class="sub">An encrypted local vault and proxy for AI apps on Windows.</div>
 </div>
 
 <div class="shot"><img src="__SHOT__" alt=""></div>
@@ -142,7 +113,9 @@ def main():
 
     icon = base64.b64encode(ICON.read_bytes()).decode()
     shot = base64.b64encode(shot_path.read_bytes()).decode()
-    html = CARD.replace("__ICON__", "data:image/png;base64," + icon) \
+    source = (ROOT / "src/composer/index.html").read_text(encoding="utf8")
+    glyphs = source.split('<svg class="brand-glyphs"', 1)[1].split('>', 1)[1].split('</g>', 1)[0] + '</g>'
+    html = CARD.replace("__GLYPHS__", glyphs).replace("__ICON__", "data:image/png;base64," + icon) \
                .replace("__SHOT__", "data:image/png;base64," + shot) \
                .replace("__SHOT_H__", str(frame_h))
 
@@ -151,7 +124,7 @@ def main():
         page.write_text(html, encoding="utf-8")
         out = OUT
         subprocess.run([
-            find_edge(), "--headless=new", "--disable-gpu", "--hide-scrollbars",
+            find_edge(), f"--user-data-dir={tmp}/profile", "--headless=new", "--disable-gpu", "--hide-scrollbars",
             "--force-device-scale-factor=1", "--window-size=1280,640",
             f"--screenshot={out}", page.as_uri(),
         ], check=True, timeout=180)

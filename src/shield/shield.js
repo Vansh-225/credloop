@@ -157,8 +157,8 @@ class Shield {
     this.logger.event(next ? 'clipboard cloak active' : 'clipboard cloak disarmed by owner', {});
     this._toast('CredLoop Shield',
       next
-        ? 'Clipboard cloak active. Detected keys are swapped to references again.'
-        : 'Clipboard cloak disarmed. Your copies are left untouched until you arm it again.',
+        ? 'Clipboard Shield active. Detected keys are swapped to references again.'
+        : 'Clipboard Shield disarmed. Your copies are left untouched until you arm it again.',
       next ? 'info' : 'warn');
     this._publish();
     return this.armed;

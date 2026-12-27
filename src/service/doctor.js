@@ -137,7 +137,7 @@ function checkPort(port) {
   return new Promise((resolve) => {
     const srv = net.createServer();
     srv.once('error', (e) => resolve(check('port', 'warn', `Port ${port} is in use (${e.code})`,
-      'The default service will not start there; `cloak run` picks a free port and is unaffected.')));
+      'The default service will not start there; `credloop run` picks a free port and is unaffected.')));
     srv.listen(port, '127.0.0.1', () => srv.close(() => resolve(check('port', 'ok', `Port ${port} is free on 127.0.0.1`))));
   });
 }
@@ -189,9 +189,9 @@ function checkEnvSecrets(env) {
 function checkBaseUrlOverrides(env) {
   const set = Object.keys(BASE_URL_VARS).filter(n => env[n]);
   return set.length === 0
-    ? check('base-urls', 'ok', 'No model base-URL variables set; `cloak run` can take over cleanly')
+    ? check('base-urls', 'ok', 'No model base-URL variables set; `credloop run` can take over cleanly')
     : check('base-urls', 'warn', `Already set: ${set.join(', ')}`,
-      '`cloak run` overrides these for its child, so a gateway they point at is bypassed. To keep it, set CLOAK_UPSTREAM_<OPENAI|ANTHROPIC|GOOGLE>_URL to that gateway.');
+      '`credloop run` overrides these for its child, so a gateway they point at is bypassed. To keep it, set CLOAK_UPSTREAM_<OPENAI|ANTHROPIC|GOOGLE>_URL to that gateway.');
 }
 
 function findOnPath(name, platform) {
@@ -204,13 +204,13 @@ function checkAiClis(platform, find = findOnPath) {
   const found = AI_CLIS.map(n => [n, find(n, platform)]).filter(([, p]) => p);
   return found.length > 0
     ? check('ai-clis', 'ok', `AI CLIs on PATH: ${found.map(([n]) => n).join(', ')}`)
-    : check('ai-clis', 'info', `None of ${AI_CLIS.join(', ')} found on PATH`, 'Install one to use `cloak run -- <cli>`.');
+    : check('ai-clis', 'info', `None of ${AI_CLIS.join(', ')} found on PATH`, 'Install one to use `credloop run -- <cli>`.');
 }
 
 function checkLaunchers(dataDir, env) {
   const binDir = path.join(dataDir, 'bin');
   const launchers = fs.existsSync(binDir) ? fs.readdirSync(binDir).filter(f => /^cloak-.+\.cmd$/i.test(f)) : [];
-  if (launchers.length === 0) return check('launchers', 'info', 'No launchers installed', 'Optional: `cloak install <cli>`.');
+  if (launchers.length === 0) return check('launchers', 'info', 'No launchers installed', 'Optional: `credloop install <cli>`.');
   const pathVar = env.Path || env.PATH || '';
   const onPath = pathVar.split(path.delimiter).some(p => p && path.resolve(p).toLowerCase() === binDir.toLowerCase());
   const names = launchers.map(f => f.replace(/\.cmd$/i, '')).join(', ');
@@ -238,7 +238,7 @@ function checkSurfaceManifest(dataDir, home, platform, vaultDir = null) {
   const paths = [...found];
   return [check('surface-manifest', 'warn',
     `${paths.length} manifest-looking file(s) outside the data dir (ignored): ${paths.join(', ')} (manifest-outside-data-dir)`,
-    'The scanner reads only the operative manifest inside the data dir. A vendor declaration inside an app install stays inert until enrolled with `cloak surface enroll`.')];
+    'The scanner reads only the operative manifest inside the data dir. A vendor declaration inside an app install stays inert until enrolled with `credloop surface enroll`.')];
 }
 
 // a WSL distro registered for this user: the HKCU Lxss key exists. legacy WSL1 distros register here
@@ -344,7 +344,7 @@ async function liveSelfTest({ timeoutMs = 60000, startService } = {}) {
     const body = received.join('\n');
     if (body.includes(probe)) {
       return check('self-test', 'fail', 'The synthetic key reached the vendor unscrubbed',
-        'Model traffic is NOT being protected. Do not use `cloak run` until this passes.');
+        'Model traffic is NOT being protected. Do not use `credloop run` until this passes.');
     }
     if (![...body.matchAll(new RegExp(REF_IN_TEXT_SOURCE, 'g'))].some(match => match[1] === 'OPENAI')) return check('self-test', 'fail', 'Vendor did not receive a CredLoop reference in place of the key');
     return check('self-test', 'ok', 'Live chain works: child got the base URLs, synthetic key was replaced before the vendor');

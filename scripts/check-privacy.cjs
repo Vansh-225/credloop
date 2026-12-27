@@ -28,19 +28,19 @@ const images = new Map([
   ],
   [
     "assets/dashboard.png",
-    "b895417b0bb10c6aad279b21d67191f18ed5d99f"
+    "45fd6b002da1a712b9ff601398e26e772b8db8d5"
   ],
   [
     "assets/playground.gif",
-    "bec4c1e06cdfef85588669b3bde0db59af6472a1"
+    "d4fabb9eed725a02b4ca2424cf9880c399aec05e"
   ],
   [
     "assets/social-preview.png",
-    "40365c843c5c8f3c7d7086b16c2fbcfc63baee0a"
+    "77b1979330f68d6e02db85308a88f09d16f4ff72"
   ],
   [
     "assets/social-preview-shot.png",
-    "fee6a3abe3fd6b0e241eae4ec674d142e1442d21"
+    "260b546bb1f64dcbce0ae779ddf7c5af0c578f6b"
   ],
   [
     "src/composer/icon.png",

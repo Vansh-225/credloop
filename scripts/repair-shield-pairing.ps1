@@ -11,7 +11,7 @@ $vault = $Matches[2]
 $userDir = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.cloak-mvp'
 $owner = Get-Content -Raw -LiteralPath (Join-Path $vault 'ownerProfile.json') | ConvertFrom-Json
 if ($owner.userDir -ne $userDir -or $port -lt 1 -or $port -gt 65535) {
-  throw 'Verify the original Cloak owner and service port before pairing.'
+  throw 'Verify the original CredLoop owner and service port before pairing.'
 }
 if (Test-Path -LiteralPath (Join-Path $userDir 'shield.pid')) {
   throw 'Quit Shield from the tray before repairing its pairing.'

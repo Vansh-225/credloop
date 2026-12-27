@@ -65,7 +65,7 @@ configs, prompts, and chat, and it is not a credential for any vendor.
    (`x-api-key`, `x-goog-api-key`, or `Authorization: Bearer`). Never point a client at the
    vendor's real URL while it holds a `CLOAK_REF_`; the vendor answers 401.
 
-`cloak run` sets `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_BASE`, and
+`credloop run` sets `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_BASE`, and
 `GOOGLE_GEMINI_BASE_URL` to the `/llm/<vendor>` routes. On that lane you keep using your own
 vendor key, and CredLoop scrubs the model traffic before the vendor sees it. Never overwrite
 the four variables with vendor URLs. `CLOAK_AUTOCLOAK` is `on` (default), `off`, or
@@ -118,8 +118,8 @@ The dashboard's **Cloak only** action saves the key in the Vault and copies this
 must not install or change consumer configuration. Installation happens only through an
 explicit scoped MCP call after the handoff is supplied.
 
-If the MCP server is not registered, ask the user to run `cloak setup` (or
-`node bin/cloak.js mcp` per their harness docs). `cloak doctor --paste-hint` prints an
+If the MCP server is not registered, ask the user to run `credloop setup` (or
+`node bin/cloak.js mcp` per their harness docs). `credloop doctor --paste-hint` prints an
 agent instruction block they can paste into `AGENTS.md`.
 
 ## Deep docs

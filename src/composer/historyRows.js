@@ -188,7 +188,7 @@ const createHistoryRows = ({
     const detail = document.createElement('div');
     detail.className = 'hist-detail' + (hist.expanded.has(ev.id) ? '' : ' hidden');
     const rows = [ ['Time', ev.ts], ['Activity', a.type || 'Legacy event'], ['Action', e.action || a.action],
-      ['Actor', a.actor], ['Target app', a.appName || a.appId], ['Configured app', q.bindingAppId], ['Binding', q.bindingId || a.bindingId],
+      ['Actor', a.actor === 'Cloak' ? 'CredLoop' : a.actor], ['Target app', a.appName || a.appId], ['Configured app', q.bindingAppId], ['Binding', q.bindingId || a.bindingId],
       ['Observed caller', q.probe ? 'CredLoop probe' : q.caller?.state === 'verified' ? q.caller.appName : (ev.kind === 'proxy-request' ? 'Unknown app' : null)],
       ['Caller evidence', q.caller?.evidence || q.caller?.reason], ['Identity update', q.enriched ? 'Linked after the request was recorded' : null],
       ['HTTP status', q.status],

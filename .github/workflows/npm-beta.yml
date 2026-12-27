@@ -99,6 +99,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.target || github.ref_name }}
+  windows-lifecycle:
+    needs: publish
+    uses: ./.github/workflows/windows-lifecycle.yml
+    permissions:
+      contents: read
+
   register-mcp:
     needs: publish
     if: github.repository == 'kentnguyen02/credloop' && github.ref_type == 'tag' && inputs.target == github.ref_name
@@ -122,11 +128,17 @@ jobs:
             jq -e --arg sha "$GITHUB_SHA" '.draft == false and .target_commitish == $sha'
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - if: steps.manifest.outputs.ready == 'true'
-        name: Register the approved Cloak stdio server
+        name: Register the approved CredLoop stdio server
         run: |
           curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
           echo 'f4d61a0bff64fb829bb9be5baaa09e9d1fa3f63ada3f25d2017ce3a4109ba694  publisher.tar.gz' | sha256sum -c -
           tar xzf publisher.tar.gz mcp-publisher
           ./mcp-publisher validate src/mcp/server.json
           ./mcp-publisher login github-oidc
-          ./mcp-publisher publish --skip-existing src/mcp/server.json
+          for attempt in 1 2 3; do
+            if ./mcp-publisher publish --skip-existing src/mcp/server.json; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep "$((attempt * 30))"
+          done

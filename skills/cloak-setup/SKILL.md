@@ -1,6 +1,6 @@
 ---
 name: cloak-setup
-description: "How to wire an AI tool to CredLoop: the base-URL environment variables `cloak run` rewrites, the credential proxy call pattern, /proxy/mcp for MCP servers, and MCP registration for harnesses. Use when the user asks to connect, install, set up, or integrate an AI tool with CredLoop, or mentions a base URL or MCP in that context."
+description: "How to wire an AI tool to CredLoop: the base-URL environment variables `credloop run` rewrites, the credential proxy call pattern, /proxy/mcp for MCP servers, and MCP registration for harnesses. Use when the user asks to connect, install, set up, or integrate an AI tool with CredLoop, or mentions a base URL or MCP in that context."
 ---
 
 # Wiring an AI tool to CredLoop
@@ -8,9 +8,9 @@ description: "How to wire an AI tool to CredLoop: the base-URL environment varia
 Pick the channel the tool supports. All three channels end the same way: the vendor sees
 scrubbed traffic, and the real key stays in the vault.
 
-## Model traffic: `cloak run`
+## Model traffic: `credloop run`
 
-`cloak run -- <command>` starts a CredLoop session and rewrites four base-URL variables before
+`credloop run -- <command>` starts a CredLoop session and rewrites four base-URL variables before
 the CLI launches:
 
 | Variable | Route it points at |
@@ -38,7 +38,7 @@ destination bound to that reference.
 
 ## MCP harnesses
 
-`cloak setup` registers the cloak MCP server in the harnesses it finds: Claude Desktop,
+`credloop setup` registers the CredLoop MCP server in the harnesses it finds: Claude Desktop,
 Claude Code, Cursor, and Codex CLI. The harness config carries the launch command only,
 never a token. For any other harness, register manually and restart it:
 
@@ -58,8 +58,8 @@ install into an AI tool until the user supplies the handoff and an explicit MCP 
 
 ## Harnesses without MCP
 
-`cloak agents-stub` appends a short agent-facing paragraph to `AGENTS.md` that points the
-agent at the live channel. `cloak setup` also installs the `cloak-agent` and `cloak-setup`
+`credloop agents-stub` appends a short agent-facing paragraph to `AGENTS.md` that points the
+agent at the live channel. `credloop setup` also installs the `cloak-agent` and `cloak-setup`
 skills into Claude Code's skill directory when that harness is present. Harnesses without a
 skills directory keep the stub channel.
 

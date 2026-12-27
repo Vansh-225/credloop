@@ -50,6 +50,26 @@ function rebuild(text, from, to, expected) {
   return parts.join(`"version": "${to}"`);
 }
 
+function syncMcpVersion(text, to) {
+  const manifest = JSON.parse(text);
+  if (!manifest.version || manifest.packages?.length !== 1 || manifest.packages[0].version !== manifest.version) {
+    throw new Error('Inconsistent MCP template versions');
+  }
+  return rebuild(text, manifest.version, to, 2);
+}
+
+function prepareMcp(root, to, stage) {
+  const file = 'src/mcp/server.json';
+  const target = path.join(root, file);
+  if (!fs.existsSync(target)) return;
+  if (stage) execFileSync('git', ['diff', '--quiet', '--', file], { cwd: root });
+  const text = fs.readFileSync(target, 'utf8');
+  const next = syncMcpVersion(text, to);
+  if (text === next) return;
+  fs.writeFileSync(target, next);
+  if (stage) execFileSync('git', ['add', '--', file], { cwd: root });
+}
+
 function gitShow(spec, root) {
   return execFileSync('git', ['show', spec], { cwd: root, encoding: 'utf8' }).trim();
 }
@@ -157,6 +177,7 @@ function hookMain(root) {
   }
   if (indexVersion !== headVersion) {
     releaseVersion(headVersion, indexVersion);
+    prepareMcp(root, indexVersion, true);
     console.log('bump: explicit version staged (' + headVersion + ' -> ' + indexVersion + ')');
     return 0;
   }
@@ -173,8 +194,11 @@ function hookMain(root) {
     console.log(`bump: working tree version ${from} is neither HEAD (${headVersion}) nor the next patch (${to}); skipping`);
     return 0;
   }
-  fs.writeFileSync(pkgFile, rebuild(pkg.text, from, to, 1), 'utf8');
-  fs.writeFileSync(lockFile, rebuild(lock.text, from, to, 2), 'utf8');
+  const pkgNext = rebuild(pkg.text, from, to, 1);
+  const lockNext = rebuild(lock.text, from, to, 2);
+  prepareMcp(root, to, true);
+  fs.writeFileSync(pkgFile, pkgNext, 'utf8');
+  fs.writeFileSync(lockFile, lockNext, 'utf8');
   execFileSync('git', ['add', '--', 'package.json', 'package-lock.json'], { cwd: root });
   console.log(`bump: ${headVersion} -> ${to} (staged for this commit)`);
   return 0;
@@ -208,6 +232,7 @@ function main() {
   const lockNext = rebuild(lock.text, from, to, 2);
   JSON.parse(pkgNext);
   JSON.parse(lockNext);
+  prepareMcp(root, to, false);
   fs.writeFileSync(pkgFile, pkgNext, 'utf8');
   fs.writeFileSync(lockFile, lockNext, 'utf8');
   console.log(`${from} -> ${to}`);
@@ -217,4 +242,4 @@ if (require.main === module) {
   try { main(); } catch (e) { console.error(String(e && e.message || e)); process.exit(1); }
 }
 
-module.exports = { nextPatch, rebuild, releaseVersion, productionEdit, productionSince, checkVersionChange };
+module.exports = { syncMcpVersion, nextPatch, rebuild, releaseVersion, productionEdit, productionSince, checkVersionChange };

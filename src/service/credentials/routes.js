@@ -37,14 +37,14 @@ function createCredentialsRoutes({
       // owner #3 (2026-12-09): pasting an existing CLOAK_REF here would vault a ref as a
       // "secret"; every later copy of that ref would then swap against itself. refuse at the door.
       if (isReference(value)) {
-        return sendJson(res, 400, { error: 'ref_value', hint: 'That value is already a Cloak reference. Place it in your app config; only the REAL key (or an uncloaked secret) is stored here.' });
+        return sendJson(res, 400, { error: 'ref_value', hint: 'That value is already a CredLoop reference. Place it in your app config; only the REAL key (or an uncloaked secret) is stored here.' });
       }
       const damaged = vaultDamagedCount();
       if (damaged > 0) {
         logger.security('credential-create-refused-vault-damaged', { damaged });
         return sendJson(res, 503, {
           error: 'vault_damaged',
-          detail: 'A stored credential cannot be read, so storing a new one could duplicate it. Run `cloak doctor` to see the damaged record.',
+          detail: 'A stored credential cannot be read, so storing a new one could duplicate it. Run `credloop doctor` to see the damaged record.',
         });
       }
       if (prov === 'mock-provider' && !demo) {
@@ -91,7 +91,7 @@ function createCredentialsRoutes({
         id: created.id, reference: created.reference, provider: prov, ...savedForSetup(created.id),
         storageMode: store.storageModeName,
         proxyBaseUrl: ctx.proxyBaseUrl,
-        note: 'Reference is safe to place in agent-visible config. It will not authenticate directly with the provider; applications must use the Cloak proxy base URL.',
+        note: 'Reference is safe to place in agent-visible config. It will not authenticate directly with the provider; applications must use the CredLoop proxy base URL.',
       });
     }
     if (req.method === 'GET' && url.pathname === '/admin/credentials') {
@@ -170,7 +170,7 @@ function createCredentialsRoutes({
         logger.security('credential-swap-refused-vault-damaged', { damaged: swapDamaged });
         return sendJson(res, 503, {
           error: 'vault_damaged',
-          detail: 'A stored credential cannot be read, so this value cannot be checked against the vault. Run `cloak doctor` to see the damaged record.',
+          detail: 'A stored credential cannot be read, so this value cannot be checked against the vault. Run `credloop doctor` to see the damaged record.',
         });
       }
       const rb = await readBody(req, JSON_BODY_LIMIT);
@@ -188,7 +188,7 @@ function createCredentialsRoutes({
       // and later re-swap itself. storeDetectedSecret refuses this too (choke point); the API
       // answers with a plain-language 400 so Shield/dashboard surfaces know why.
       if (isReference(value)) {
-        return sendJson(res, 400, { error: 'ref_value', hint: 'That value is already a Cloak reference, not a secret. Nothing to swap.' });
+        return sendJson(res, 400, { error: 'ref_value', hint: 'That value is already a CredLoop reference, not a secret. Nothing to swap.' });
       }
       syncSecrets();
       // universal routing (2026-11-05): the owner's clipboard carries the vendor base URL; the pairing becomes the binding.
@@ -257,7 +257,7 @@ function createCredentialsRoutes({
       const routing = routed ? 'proxy' : 'protect-only';
       const note = routed
         ? undefined
-        : 'No proxy destination yet: this ref protects the key at rest and in AI chats, but a vendor config using it directly will fail. Copy the key TOGETHER with its API base URL and Cloak binds the destination automatically.';
+        : 'No proxy destination yet: this ref protects the key at rest and in AI chats, but a vendor config using it directly will fail. Copy the key TOGETHER with its API base URL and CredLoop binds the destination automatically.';
       logger.event('credential-swap-created', { id: created.id.slice(0, 12), provider: provider || 'generic', routing, upstreamHost: storedRecord.upstream?.host });
       historyStore.append({ kind: 'event', event: { action: 'pair', subject: created.id, verdict: 'success', reason: bind.ok ? null : 'unbound (no usable vendor URL)' } });
       return sendJson(res, 200, {
