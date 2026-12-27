@@ -1491,7 +1491,7 @@ test('CredLoop lockup: svg glyphs drawn from the icon construction, gold dots, n
   assert.match(indexSrc, /<linearGradient id="bgGold"/, 'the gold dot gradient ships inline defs');
   assert.ok(indexSrc.includes('<title>CredLoop</title>'));
   assert.ok(indexSrc.includes('href="/credloop.png"'));
-  assert.match(indexSrc, /<a class="footer-brand" href="https:\/\/cloakkey\.pages\.dev\/"[^>]*>Credl<svg[^>]*><use href="#credLoopPair"\/><\/svg>p<\/a>/);
+  assert.match(indexSrc, /<a class="footer-brand" href="https:\/\/credloop\.pages\.dev\/"[^>]*>Credl<svg[^>]*><use href="#credLoopPair"\/><\/svg>p<\/a>/);
   const glyphs = indexSrc.match(/<svg class="brand-glyphs"[\s\S]*?<\/svg>/)[0];
   assert.equal((glyphs.match(/class="dot"/g) || []).length, 6, 'six dots with a joined OO');
   assert.equal((glyphs.match(/<path(?![^>]*class=)/g) || []).length, 6, 'R E D L linked OO P');
