@@ -1,7 +1,9 @@
 # CredLoop
 
 [![Windows tests](https://github.com/kentnguyen02/credloop/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kentnguyen02/credloop/actions/workflows/test.yml)
-[npm latest](https://www.npmjs.com/package/credloop?activeTab=versions) · [GitHub releases](https://github.com/kentnguyen02/credloop/releases) · [Usage survey](https://github.com/kentnguyen02/credloop/discussions/6)
+[![npm latest](https://badgen.net/npm/v/credloop/latest?label=npm%20latest&color=cb3837)](https://www.npmjs.com/package/credloop?activeTab=versions)
+[![GitHub release](https://badgen.net/github/release/kentnguyen02/credloop/pre?label=GitHub%20release&color=2563eb)](https://github.com/kentnguyen02/credloop/releases)
+[![Usage survey](https://badgen.net/badge/Usage/Survey/0f766e)](https://github.com/kentnguyen02/credloop/discussions/6)
 
 ## Secret management for AI agents on Windows
 

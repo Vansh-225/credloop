@@ -2978,6 +2978,11 @@ require('node:test')('CredLoop user guidance uses the current shortcut, commands
   const assert = require('node:assert/strict');
   const read = file => fs.readFileSync(require('node:path').join(__dirname, '../..', file), 'utf8');
   const readme = read('README.md');
+  const badges = readme.split(/^## /m)[0];
+  for (const path of ['npm/v/credloop/latest?', 'github/release/kentnguyen02/credloop/pre?', 'badge/Usage/Survey/']) {
+    assert.ok(badges.includes('](https://badgen.net/' + path), path);
+  }
+  assert.equal((badges.match(/^\[!\[[^\]]+\]\(https:\/\/[^)]+\)\]\(https:\/\/[^)]+\)/gm) || []).length, 4);
   assert.doesNotMatch(readme, /^Formerly Cloak/m);
   assert.doesNotMatch(readme, /img\.shields\.io|kentnguyen02-cloaksecret|\/main\/assets\/(?:dashboard\.png|playground\.gif)/i);
   for (const file of ['README.md', 'package.json', 'package-lock.json', 'src/mcp/server.json']) {
