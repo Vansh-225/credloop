@@ -2979,13 +2979,19 @@ require('node:test')('CredLoop user guidance uses the current shortcut, commands
   const read = file => fs.readFileSync(require('node:path').join(__dirname, '../..', file), 'utf8');
   const readme = read('README.md');
   assert.doesNotMatch(readme, /^Formerly Cloak/m);
+  assert.doesNotMatch(readme, /img\.shields\.io|kentnguyen02-cloaksecret|\/main\/assets\/(?:dashboard\.png|playground\.gif)/i);
+  for (const file of ['README.md', 'package.json', 'package-lock.json', 'src/mcp/server.json']) {
+    assert.doesNotMatch(read(file), /cloakkey\.pages\.dev|kentnguyen02\/cloaksecret|npmjs\.com\/package\/cloaksecret/i, file);
+  }
+  assert.ok(readme.includes('](https://www.npmjs.com/package/credloop?activeTab=versions)'));
+  assert.ok(readme.includes('](https://github.com/kentnguyen02/credloop/releases)'));
   assert.match(read('src/composer/docs/reference.html'), /CredLoop<\/strong> desktop shortcut/);
   assert.doesNotMatch(read('src/service/appCloak.js'), /Cloak refused the probe|rejected Cloak/);
   assert.doesNotMatch(read('src/service/transport/peers.js'), /Shield from Cloak/);
   for (const name of ['dashboard.png', 'playground.gif']) {
-    const bytes = fs.readFileSync(require('node:path').join(__dirname, '../../assets', name));
+    const bytes = fs.readFileSync(require('node:path').join(__dirname, '../../assets/credloop', name));
     const digest = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
-    assert.ok(readme.includes('assets/' + name + '?preview=' + digest.slice(0, 12) + ')'), name);
+    assert.ok(readme.includes('https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/credloop/' + name + '?preview=' + digest.slice(0, 12) + ')'), name);
   }
   for (const file of ['src/composer/composer.js', 'bin/cloak-run.js', 'bin/cloak-surface.js',
     'src/service/consumerInstall.js', 'src/service/credentials/routes.js', 'src/service/doctor.js',

@@ -1,10 +1,7 @@
 # CredLoop
 
 [![Windows tests](https://github.com/kentnguyen02/credloop/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kentnguyen02/credloop/actions/workflows/test.yml)
-[![npm latest](https://img.shields.io/npm/v/credloop/latest?label=npm%20latest&color=cb3837)](https://www.npmjs.com/package/credloop?activeTab=versions)
-[![GitHub release](https://img.shields.io/github/v/release/kentnguyen02/credloop?include_prereleases&label=GitHub%20release&color=2563eb)](https://github.com/kentnguyen02/credloop/releases)
-[![M8ven Score](https://m8ven.ai/badge/mcp/kentnguyen02-cloaksecret-9ng2ma?v=377e1293dd42e7db5156c693a578b0cb)](https://m8ven.ai/mcp/kentnguyen02-cloaksecret-9ng2ma?s=readme)
-[![Usage survey](https://img.shields.io/badge/Usage-Survey-0f766e)](https://github.com/kentnguyen02/credloop/discussions/6)
+[npm latest](https://www.npmjs.com/package/credloop?activeTab=versions) · [GitHub releases](https://github.com/kentnguyen02/credloop/releases) · [Usage survey](https://github.com/kentnguyen02/credloop/discussions/6)
 
 ## Secret management for AI agents on Windows
 
@@ -16,11 +13,11 @@ Clipboard Shield helps catch recognized keys when you copy them. The optional
 [MCP server](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.kentnguyen02%2Fcredloop/versions/latest)
 lets agents check references and install connections you approve in the dashboard.
 
-**Found a bug in the beta?** [Open an issue](https://github.com/kentnguyen02/credloop/issues) or [email the maintainer](mailto:santhraki0902+cloaksecret@gmail.com). Report vulnerabilities through [private security reporting][security].
+**Found a bug in the beta?** [Open an issue](https://github.com/kentnguyen02/credloop/issues) or [contact the maintainer][support]. Report vulnerabilities through [private security reporting][security].
 
 [Website](https://credloop.pages.dev/) · [Install](#install-the-beta-with-npm) · [Try the Playground](#see-what-changes) · [Recovery][support] · [Security][security]
 
-![CredLoop dashboard in a clean demo profile, with key setup on the left and protection status on the right](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/dashboard.png?preview=c80423aa0c86)
+![CredLoop dashboard in a clean demo profile, with key setup on the left and protection status on the right](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/credloop/dashboard.png?preview=c80423aa0c86)
 
 ## Install the beta with npm
 
@@ -53,7 +50,7 @@ If the service is already running, open the dashboard instead of starting a seco
 
 Open **Docs > Playground > Demo D: Compare app configurations**. This example uses mock data. You don't need a provider key.
 
-![Playground simulation comparing an exposed key, a protected reference, a mismatched provider URL and the corrected pair](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/playground.gif?preview=7a5bb2e48cf0)
+![Playground simulation comparing an exposed key, a protected reference, a mismatched provider URL and the corrected pair](https://raw.githubusercontent.com/kentnguyen02/credloop/main/assets/credloop/playground.gif?preview=7a5bb2e48cf0)
 
 | State | What the app stores | Where it sends requests |
 | --- | --- | --- |

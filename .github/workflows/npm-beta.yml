@@ -43,6 +43,8 @@ jobs:
         run: |
           archive="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
           test "$archive" = "credloop-$(node -p 'require("./package.json").version').tgz"
+          test -s README.md
+          tar -xOf "$RUNNER_TEMP/$archive" package/README.md | cmp - README.md
           npm install --offline --no-audit --no-fund --prefix "$RUNNER_TEMP/smoke" "$RUNNER_TEMP/$archive"
           "$RUNNER_TEMP/smoke/node_modules/.bin/credloop" --help
           "$RUNNER_TEMP/smoke/node_modules/.bin/cloak" --help

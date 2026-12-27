@@ -27,11 +27,17 @@ const images = new Map([
     "d6547532d3797b2d5cfc2ed59d3889997fb97832"
   ],
   [
-    "assets/dashboard.png",
+    "assets/dashboard.png", "b533719fdc5836faeb0ff74e0f5d52a6a2359a30"
+  ],
+  [
+    "assets/credloop/dashboard.png",
     "45fd6b002da1a712b9ff601398e26e772b8db8d5"
   ],
   [
-    "assets/playground.gif",
+    "assets/playground.gif", "95ecbe2742cf0807ec083b9017bbe36b852bf376"
+  ],
+  [
+    "assets/credloop/playground.gif",
     "d4fabb9eed725a02b4ca2424cf9880c399aec05e"
   ],
   [

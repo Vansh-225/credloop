@@ -19,7 +19,7 @@ ICON = ROOT / "src" / "composer" / "icon.png"
 # Prefer the dedicated card capture (consumer app pinned in "Send to"); fall back to
 # the README shot, whose bottom caption strip is trimmed below.
 CARD_SHOT = ROOT / "assets" / "social-preview-shot.png"
-DASH = ROOT / "assets" / "dashboard.png"
+DASH = ROOT / "assets" / "credloop" / "dashboard.png"
 OUT = ROOT / "assets" / "social-preview.png"
 SHOT_WIDTH = 600
 
