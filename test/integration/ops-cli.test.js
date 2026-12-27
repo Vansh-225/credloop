@@ -131,7 +131,7 @@ test('initialize: the handshake succeeds with the version the server advertises 
   const client = spawnMcp(t, svc, JSON.stringify({ format: 'plain-fallback', token: svc.mcpToken }));
   const result = await initialize(client);
   assert.equal(result.protocolVersion, '2024-11-05', 'the advertised protocol version is answered');
-  assert.deepEqual(result.serverInfo, { name: 'cloak', version: PKG_VERSION }, 'serverInfo.version is the committed package.json version, never drifted');
+  assert.deepEqual(result.serverInfo, { name: 'credloop', version: PKG_VERSION }, 'serverInfo.version is the committed package.json version, never drifted');
   assert.ok(result.capabilities && result.capabilities.tools, 'the tools capability is declared');
   client.assertNoLeaks('initialize');
 });
@@ -624,9 +624,14 @@ test('setup: uninstall removes the desktop shortcut', () => {
   assert.equal(seen[seen.length - 1], '-RemoveShortcut');
 });
 
-test('setup: the desktop shortcut uses the Cloak product name', () => {
+test('setup: CredLoop keeps both CLI names and recognizes previous desktop shortcuts', () => {
   const src = fs.readFileSync(RESTART_SCRIPT, 'utf8');
-  assert.match(src, /^\$SHORTCUT_NAME = 'Cloak\.lnk'$/m);
+  assert.match(src, /^\$SHORTCUT_NAME = 'CredLoop\.lnk'$/m);
+  assert.match(src, /'Cloak\.lnk'/);
+  assert.match(src, /'Cloak Shield\.lnk'/);
+  const { bin } = require('../../package.json');
+  assert.equal(bin.cloak, 'bin/cloak.js');
+  assert.equal(bin.credloop, bin.cloak);
 });
 
 test('shield: the restart stops the helper before the controller (no false alarm)', () => {

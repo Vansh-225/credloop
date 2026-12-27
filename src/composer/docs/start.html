@@ -37,15 +37,15 @@
 
 <div class="step">
   <h2><span class="step-num" aria-hidden="true">1</span>Check what you need</h2>
-  <p>You need a Windows machine and Node.js 22 or newer. You also need a CredLoop install, either a git checkout of the project or the <code>cloaksecret</code> npm package.</p>
+  <p>You need a Windows machine and Node.js 22 or newer. You also need a CredLoop install, either a git checkout of the project or the <code>credloop</code> npm package.</p>
   <p>For an npm install, use <code>cloak doctor</code>. For a Git checkout, use the command below. Run the read-only health check first. It reports Node, the Windows key store, the vault, the port, and the AI CLIs it finds on your PATH.</p>
   <pre><code>node bin/cloak.js doctor</code></pre>
   <div class="step-result"><span class="step-result-label">Result</span>Doctor prints one line per check and exits with code 1 if anything is broken. A clean report ends with a passing live self-test.</div>
 </div>
 
 <div class="step">
-  <h2><span class="step-num" aria-hidden="true">2</span>Install with <code>cloak setup</code></h2>
-  <p>Use <code>cloak setup</code> for the global npm installation. For a Git checkout, run the command below from the project folder.</p>
+  <h2><span class="step-num" aria-hidden="true">2</span>Install with <code>credloop setup</code></h2>
+  <p>Use <code>credloop setup</code> for the global npm installation. For a Git checkout, run the command below from the project folder.</p>
   <pre><code>node bin/cloak.js setup</code></pre>
   <p>The command installs six things:</p>
   <ul>
@@ -56,7 +56,7 @@
     <li>MCP registration in Claude Desktop, Claude Code, Cursor, and Codex CLI, for the harnesses present on your machine.</li>
     <li>The two agent skills (<code>cloak</code> and <code>cloak-setup</code>) into Claude Code's skill directory (<code>~/.claude/skills</code>), for a Claude Code install present on your machine. Re-running setup refreshes them in place.</li>
   </ul>
-  <p>It also puts a <strong>Cloak</strong> shortcut on your desktop. Double-clicking it restarts the Shield on the latest code and opens the dashboard.</p>
+  <p>It also puts a <strong>CredLoop</strong> shortcut on your desktop. Double-clicking it restarts the Shield on the latest code and opens the dashboard.</p>
   <div class="step-result"><span class="step-result-label">Result</span>Setup prints one line per install step, each naming what it wrote. When every step reports success, your service and Shield start by themselves at the next login.</div>
 </div>
 
@@ -72,7 +72,7 @@
 
 <div class="step">
   <h2><span class="step-num" aria-hidden="true">4</span>Start the Shield and copy a key</h2>
-  <p>Double-click the <strong>Cloak</strong> desktop shortcut. A green shield icon appears in the tray.</p>
+  <p>Double-click the <strong>CredLoop</strong> desktop shortcut. A green shield icon appears in the tray.</p>
   <p>Copy any API key, from an editor, a chat, or a terminal. The Shield detects the key-shaped text and swaps it for a reference within milliseconds, before any app can paste it.</p>
   <div class="toast"><span class="toast-title">CredLoop Shield</span>Swapped 1 key (openai) → safe reference. Copy the vendor URL next to pair it. Not a secret key? Copy it again to undo (10 mins).</div>
   <p>The toast names the provider it detected. The tail of the toast changes with the situation: an undo hint when the swap is rewindable, and a pairing hint while the key waits for its vendor URL.</p>
@@ -112,7 +112,7 @@
   <p>Keep CredLoop running. Stop model requests and open any app whose service manages credentials. Rescan in Vault. Check every app you used with CredLoop, including manually configured tools that scans may miss.</p>
   <p>For keys originally imported from an app, Disconnect returns the key and endpoint to that app. This can put a readable key back on disk. For a provider installed from CredLoop, Disconnect only pauses its binding. Setup removal restores its direct connection in the same slot after confirmation.</p>
   <p>To restore all managed app connections while keeping CredLoop installed, open <strong>Settings → Restore your original credentials</strong>. Review the plaintext warning before confirming.</p>
-  <p>To remove npm setup, use <code>cloak uninstall-setup</code>. For a Git checkout, run the command below.</p>
+  <p>To remove npm setup, use <code>credloop uninstall-setup</code>. For a Git checkout, run the command below.</p>
   <pre><code>node bin/cloak.js uninstall-setup</code></pre>
   <p>Review the listed apps before confirming. If setup is retained, check Vault and History. Earlier restores may already have completed. Resolve conflicts before retrying. After success, verify each app without the proxy before stopping the service separately. This command keeps the encrypted Vault and does not remove a SYSTEM service installation.</p>
 </section>

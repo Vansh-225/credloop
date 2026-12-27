@@ -59,7 +59,7 @@ function checkNode() {
 function checkPlatform(platform) {
   return platform === 'win32'
     ? check('platform', 'ok', 'Windows (supported platform)')
-    : check('platform', 'warn', `${platform} is not supported yet`, 'Cloak is Windows-first; storage falls back to a weaker key file here.');
+    : check('platform', 'warn', `${platform} is not supported yet`, 'CredLoop is Windows-first; storage falls back to a weaker key file here.');
 }
 
 function checkDataDirLocation(dataDir, cwd) {
@@ -178,11 +178,11 @@ function checkEnvSecrets(env) {
   const out = [];
   if (raw.length > 0) {
     out.push(check('env-secrets', 'warn', `Plaintext key(s) in the environment: ${raw.sort().join(', ')}`,
-      'Every process you start, including AI agents, inherits these. Store them in Cloak and use the reference instead.'));
+      'Every process you start, including AI agents, inherits these. Store them in CredLoop and use the reference instead.'));
   } else {
     out.push(check('env-secrets', 'ok', 'No plaintext keys found in the environment'));
   }
-  if (cloaked.length > 0) out.push(check('env-references', 'info', `Cloak references in the environment: ${cloaked.sort().join(', ')}`));
+  if (cloaked.length > 0) out.push(check('env-references', 'info', `CredLoop references in the environment: ${cloaked.sort().join(', ')}`));
   return out;
 }
 
@@ -339,14 +339,14 @@ async function liveSelfTest({ timeoutMs = 60000, startService } = {}) {
         'The doctor is the thing that warns about env-borne keys, so its own probe must travel outside the environment.');
     }
     const wrong = Object.entries(BASE_URL_VARS).filter(([n, route]) => result.seen[n] !== `${base}/llm/${route}`).map(([n]) => n);
-    if (wrong.length > 0) return check('self-test', 'fail', `Child did not receive the Cloak base URLs: ${wrong.join(', ')}`);
+    if (wrong.length > 0) return check('self-test', 'fail', `Child did not receive the CredLoop base URLs: ${wrong.join(', ')}`);
     if (result.status !== 200) return check('self-test', 'fail', `Probe through /llm/openai failed (status ${result.status})`);
     const body = received.join('\n');
     if (body.includes(probe)) {
       return check('self-test', 'fail', 'The synthetic key reached the vendor unscrubbed',
         'Model traffic is NOT being protected. Do not use `cloak run` until this passes.');
     }
-    if (![...body.matchAll(new RegExp(REF_IN_TEXT_SOURCE, 'g'))].some(match => match[1] === 'OPENAI')) return check('self-test', 'fail', 'Vendor did not receive a Cloak reference in place of the key');
+    if (![...body.matchAll(new RegExp(REF_IN_TEXT_SOURCE, 'g'))].some(match => match[1] === 'OPENAI')) return check('self-test', 'fail', 'Vendor did not receive a CredLoop reference in place of the key');
     return check('self-test', 'ok', 'Live chain works: child got the base URLs, synthetic key was replaced before the vendor');
   } catch (e) {
     return check('self-test', 'fail', `Self-test could not run (${e.message})`);
@@ -449,7 +449,7 @@ async function runDoctor(opts = {}) {
 
 function formatReport(report) {
   const tag = { ok: '[ ok ]', info: '[info]', warn: '[warn]', fail: '[FAIL]' };
-  const lines = ['Cloak doctor', ''];
+  const lines = ['CredLoop doctor', ''];
   for (const c of report.checks) {
     lines.push(`${tag[c.status]} ${c.summary}`);
     if (c.hint && c.status !== 'ok') lines.push(`       -> ${c.hint}`.split('\n').join('\n          '));

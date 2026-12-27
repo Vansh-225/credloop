@@ -64,12 +64,18 @@ test('privacy examines indexed bytes and never prints the matching value', t => 
 test('history checks include files removed before the final commit and refuse rewrites', t => {
   const f = fixture(t);
   const base = f.git('rev-parse', 'HEAD');
-  const url = 'https://github.com/kentnguyen02/cloaksecret.git';
+  const url = 'https://github.com/kentnguyen02/credloop.git';
   function line(from, to) { return 'refs/heads/main ' + to + ' refs/heads/main ' + from + '\n'; }
   f.add('src/service/sample.js', 'public');
   f.git('commit', '-qm', 'ordinary');
   const next = f.git('rev-parse', 'HEAD');
   assert.equal(f.push(url, line(base, next)).status, 0);
+  assert.notEqual(f.push('https://github.com/kentnguyen02/cloaksecret.git', line(base, next)).status, 0);
+  assert.notEqual(f.push('git@github.com:kentnguyen02/cloaksecret.git', line(base, next)).status, 0);
+  assert.equal(f.push('git@github.com:kentnguyen02/credloop.git', line(base, next)).status, 0);
+  for (const other of ['another/credloop', 'kentnguyen02/credloop-site', 'kentnguyen02/credloop.git/extra']) {
+    assert.notEqual(f.push('https://github.com/' + other, line(base, next)).status, 0);
+  }
   assert.notEqual(f.push(url, line(next, base)).status, 0);
   assert.notEqual(f.push('https://example.invalid/repo', line(base, next)).status, 0);
   f.add('docs/private.md', 'private');
@@ -92,7 +98,7 @@ test('new branches cannot import unrelated private history', t => {
   f.git('merge', '--allow-unrelated-histories', '--no-edit', privateTip);
   const tip = f.git('rev-parse', 'HEAD');
   const line = 'refs/heads/demo ' + tip + ' refs/heads/demo ' + '0'.repeat(40) + '\n';
-  assert.notEqual(f.push('https://github.com/kentnguyen02/cloaksecret.git', line).status, 0);
+  assert.notEqual(f.push('https://github.com/kentnguyen02/credloop.git', line).status, 0);
 });
 
 test('rejects absolute checkout paths embedded in prose', t => {
@@ -151,7 +157,7 @@ for (const scenario of ['clean', 'private file', 'private message']) {
     const tip = f.git('rev-parse', 'HEAD');
     const line = 'refs/heads/main ' + tip + ' refs/heads/main ' + base + '\n';
     for (const result of [f.check('--base', base),
-      f.push('https://github.com/kentnguyen02/cloaksecret.git', line)]) {
+      f.push('https://github.com/kentnguyen02/credloop.git', line)]) {
       if (scenario === 'clean') assert.equal(result.status, 0, result.stderr);
       else {
         assert.notEqual(result.status, 0);

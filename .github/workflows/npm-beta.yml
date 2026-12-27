@@ -42,8 +42,9 @@ jobs:
       - name: Pack and smoke-test the beta
         run: |
           archive="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
-          test "$archive" = "cloaksecret-$(node -p 'require("./package.json").version').tgz"
+          test "$archive" = "credloop-$(node -p 'require("./package.json").version').tgz"
           npm install --offline --no-audit --no-fund --prefix "$RUNNER_TEMP/smoke" "$RUNNER_TEMP/$archive"
+          "$RUNNER_TEMP/smoke/node_modules/.bin/credloop" --help
           "$RUNNER_TEMP/smoke/node_modules/.bin/cloak" --help
           echo "archive=$RUNNER_TEMP/$archive" >> "$GITHUB_OUTPUT"
         id: pack
@@ -100,7 +101,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.target || github.ref_name }}
   register-mcp:
     needs: publish
-    if: github.repository == 'kentnguyen02/cloaksecret' && github.ref_type == 'tag' && inputs.target == github.ref_name
+    if: github.repository == 'kentnguyen02/credloop' && github.ref_type == 'tag' && inputs.target == github.ref_name
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

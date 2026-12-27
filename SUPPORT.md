@@ -1,6 +1,6 @@
 # Troubleshooting and removal
 
-For help with installation, recovery, or a bug, [open a GitHub issue](https://github.com/kentnguyen02/cloaksecret/issues) or email [santhraki0902+cloaksecret@gmail.com](mailto:santhraki0902+cloaksecret@gmail.com).
+For help with installation, recovery, or a bug, [open a GitHub issue](https://github.com/kentnguyen02/credloop/issues) or email [santhraki0902+cloaksecret@gmail.com](mailto:santhraki0902+cloaksecret@gmail.com).
 
 Record your build, Windows version, app version and the action that failed.
 Check History and diagnostics locally. Share only a redacted error and synthetic example.
@@ -8,13 +8,13 @@ Use [private reporting](SECURITY.md) for security issues.
 
 ## Before uninstalling
 
-1. Keep the matching Cloak service available. Finish model requests. Open consumers
+1. Keep the matching CredLoop service available. Finish model requests. Open consumers
    with service-managed settings. Review Vault after a rescan and check manual integrations separately.
 2. Preserve access to original credentials and endpoints. Keep backups private.
    Do not assume an encrypted Vault copy works on a different Windows account.
 3. For an imported key, disconnect to return the real key and endpoint to the app.
-   This may write plaintext. For a provider installed from Cloak, disconnect pauses the
-   binding. During setup removal, Cloak instead writes the Vault key and vendor endpoint
+   This may write plaintext. For a provider installed from CredLoop, disconnect pauses the
+   binding. During setup removal, CredLoop instead writes the Vault key and vendor endpoint
    into that provider's existing slot after confirmation.
 4. From the source directory run `node bin/cloak.js uninstall-setup`. Review the list
    before approving any restoration. If a step fails, keep Vault and the service available.
@@ -51,7 +51,7 @@ A matching hash alone does not identify the publisher. Keep Windows protections 
 
 Finish active requests before update or uninstall. Run the next installer from
 the same account. Check the dashboard and verify a model response per app.
-For this installation use Windows Settings → Apps → Installed apps → Cloak →
+For this installation use Windows Settings → Apps → Installed apps → CredLoop →
 Uninstall instead of the source command above. Review the plaintext warning.
 Leave the service running for restoration. If removal stops, check each app in
 Vault and resolve missing settings or service access before retrying. A previous
@@ -59,26 +59,28 @@ restore can already have completed. Successful removal cleans up installed runti
 
 ## npm installation
 
-Finish active requests and stop the running service before replacing the installed package. Restart Cloak
+For a package rename, see the [upgrade steps](https://github.com/kentnguyen02/credloop#install-the-beta-with-npm). The steps below remove an installation. For the old package, use `cloaksecret` in the final npm command.
+
+Finish active requests and stop the running service before replacing the installed package. Restart CredLoop
 after updating and check the running version in the dashboard.
 
 Before removing the npm package, keep the service running and run
 ~~~text
-cloak uninstall-setup
+credloop uninstall-setup
 ~~~
 Review the affected connections and confirm restoration. After setup removal
-succeeds, stop the Cloak process you started, then run
+succeeds, stop the CredLoop process you started, then run
 ~~~text
-npm uninstall -g cloaksecret
+npm uninstall -g credloop
 ~~~
 The Vault is retained. Do not uninstall the package first if supported apps
-still rely on Cloak references and the local proxy.
+still rely on CredLoop references and the local proxy.
 ## Restore connections without uninstalling
 
 Open **Settings → Restore your original credentials** and confirm only if you
 want all connected apps to use their real keys and provider endpoints again.
-Apps may store these keys in plaintext. Cloak retains the Vault and remains
+Apps may store these keys in plaintext. CredLoop retains the Vault and remains
 installed. Reload consumer apps that cache configuration. To protect a restored
-connection again, open Cloak and set up that connection through the normal flow.
+connection again, open CredLoop and set up that connection through the normal flow.
 If a restore reports an unresolved app, review the app and retry after fixing
 the issue. Earlier successful restores stay in place.

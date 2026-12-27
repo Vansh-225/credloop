@@ -13,7 +13,7 @@ const { VaultClient } = require('../cloak-core/vaultClient');
 const PROTOCOL_VERSION = '2024-11-05';
 // package version, so the handshake never drifts from the committed version.
 const { version } = require('../../package.json');
-const SERVER_INFO = { name: 'cloak', version };
+const SERVER_INFO = { name: 'credloop', version };
 
 const TOOLS = [
   {

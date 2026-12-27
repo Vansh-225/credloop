@@ -31,6 +31,6 @@ Set-Content -LiteralPath $list -Value $manifest -Encoding utf8
 $id = (Get-FileHash -LiteralPath $list).Hash
 & $compilerPath "/DBuildId=$id" "/DPayload=$($payload.FullName)" "/DVersion=$version" "/O$outDir" (Join-Path $PSScriptRoot 'cloak.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed to build the installer.' }
-$exe = Join-Path $outDir 'Cloak-Setup-x64.exe'
+$exe = Join-Path $outDir 'CredLoop-Setup-x64.exe'
 $hash = (Get-FileHash -LiteralPath $exe).Hash.ToLowerInvariant()
-Set-Content -LiteralPath ($exe + '.sha256') -Encoding ascii -Value "$hash  Cloak-Setup-x64.exe"
+Set-Content -LiteralPath ($exe + '.sha256') -Encoding ascii -Value "$hash  CredLoop-Setup-x64.exe"

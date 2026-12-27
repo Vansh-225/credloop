@@ -103,7 +103,7 @@
   // ---------------------------------------------------------------- demo A: the swap
 
   const SAMPLE_KEY = 'sk-demo-4f8a9c2e7b1d6a3f';
-  const SAMPLE_REF = 'CLOAK_REF_OPENAI_3e5631435bb1c1e6beaa215ba86f56b8';
+  const SAMPLE_REF = 'CREDLOOP-OPENAI_3e5631435bb1c1e6beaa215ba86f56b8';
 
   function clipRow(labelText, valueNode) {
     const row = el('div', 'clip-row');
@@ -382,7 +382,7 @@
       fix: 'fix-copy',
       fixableLine: -1,
       lines: [
-        ['OPENAI_API_KEY=', 'CLOAK_REF_OPENAI_3e5631435bb1c1e6beaa215ba86f56b8'],
+        ['OPENAI_API_KEY=', 'CREDLOOP-OPENAI_3e5631435bb1c1e6beaa215ba86f56b8'],
         ['OPENAI_BASE_URL=', 'http://127.0.0.1:8787/proxy/v1'],
       ],
     },
@@ -392,7 +392,7 @@
       fix: 'fix-recloak',
       fixableLine: -1,
       lines: [
-        ['OPENAI_API_KEY=', 'CLOAK_REF_OPENAI_deadbeefdeadbeefdeadbeefdeadbeef'],
+        ['OPENAI_API_KEY=', 'CREDLOOP-OPENAI_deadbeefdeadbeefdeadbeefdeadbeef'],
         ['OPENAI_BASE_URL=', 'http://127.0.0.1:8787/proxy/v1'],
       ],
     },
@@ -402,7 +402,7 @@
       fix: 'fix-url',
       fixableLine: 1,
       lines: [
-        ['OPENAI_API_KEY=', 'CLOAK_REF_OPENAI_3e5631435bb1c1e6beaa215ba86f56b8'],
+        ['OPENAI_API_KEY=', 'CREDLOOP-OPENAI_3e5631435bb1c1e6beaa215ba86f56b8'],
         ['OPENAI_BASE_URL=', 'https://api.openai.com/v1'],
       ],
     },
@@ -423,7 +423,7 @@
       fixableLine: -1,
       lines: [
         ['(no app config on this machine contains this key)', ''],
-        ['Vault record: ', 'CLOAK_REF_OPENAI_3e5631435bb1c1e6beaa215ba86f56b8, protect-only, no paired URL'],
+        ['Vault record: ', 'CREDLOOP-OPENAI_3e5631435bb1c1e6beaa215ba86f56b8, protect-only, no paired URL'],
       ],
     },
   };

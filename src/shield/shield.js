@@ -1213,7 +1213,7 @@ class Shield {
       } else {
         // say what happened in words: a declined UAC is not a failure to report as one (2026-11-29).
         const out = String((result && result.output) || '');
-        const verdict = /Cloak update did not install:[^\r\n]*/.exec(out);
+        const verdict = /(?:CredLoop|Cloak) update did not install:[^\r\n]*/.exec(out);
         const cancelled = /update cancelled/i.test(out);
         this.updateCancelled = cancelled;
         const detail = result && result.code !== null && result.code !== undefined ? ` (exit ${result.code})` : '';

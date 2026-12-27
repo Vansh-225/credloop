@@ -7,7 +7,7 @@
 
 [Setup]
 AppId=Cloak.LocalDashboard
-AppName=Cloak
+AppName=CredLoop
 AppVersion={#Version}
 DefaultDirName={autopf}\Cloak
 DisableDirPage=yes
@@ -17,7 +17,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=no
 RestartApplications=no
-OutputBaseFilename=Cloak-Setup-x64
+OutputBaseFilename=CredLoop-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -27,7 +27,7 @@ Source: "{#Payload}\installer\check-node.ps1"; Flags: dontcopy
 Source: "{#Payload}\*"; DestDir: "{app}\{#BuildId}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{commonprograms}\Cloak"; Filename: "http://127.0.0.1:8787/"
+Name: "{commonprograms}\CredLoop"; Filename: "http://127.0.0.1:8787/"
 
 [Code]
 var
@@ -40,7 +40,7 @@ begin
   Result := '';
   if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\Cloak')) <> 0 then
   begin
-    Result := 'Install Cloak in the default protected Program Files directory.';
+    Result := 'Install CredLoop in the default protected Program Files directory.';
     exit;
   end;
   ExtractTemporaryFile('check-node.ps1');
@@ -76,16 +76,16 @@ begin
   if RunLifecycle('Install') then
     SetupFailed := False
   else begin
-    Log('Cloak lifecycle failed. Setup exit code 10.');
-    SuppressibleMsgBox('Cloak setup did not complete. Check the original Windows account, port and existing Cloak installation before retrying.', mbError, MB_OK, IDOK);
+    Log('CredLoop lifecycle failed. Setup exit code 10.');
+    SuppressibleMsgBox('CredLoop setup did not complete. Check the original Windows account, port and existing CredLoop installation before retrying.', mbError, MB_OK, IDOK);
   end;
 end;
 
 procedure CurPageChanged(PageID: Integer);
 begin
   if (PageID = wpFinished) and SetupFailed then begin
-    WizardForm.FinishedHeadingLabel.Caption := 'Cloak setup did not complete';
-    WizardForm.FinishedLabel.Caption := 'Check the original Windows account, port and existing Cloak installation before retrying.';
+    WizardForm.FinishedHeadingLabel.Caption := 'CredLoop setup did not complete';
+    WizardForm.FinishedLabel.Caption := 'Check the original Windows account, port and existing CredLoop installation before retrying.';
   end;
 end;
 
@@ -97,7 +97,7 @@ end;
 function InitializeUninstall(): Boolean;
 begin
   Result := not UninstallSilent and
-    (MsgBox('Restore the real keys and provider endpoints in connected apps before removing Cloak? ' +
+    (MsgBox('Restore the real keys and provider endpoints in connected apps before removing CredLoop? ' +
       'Some apps store restored keys as plain text. Your Vault will be kept.',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES);
 end;
@@ -105,7 +105,7 @@ end;
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
   if (Step = usUninstall) and not RunLifecycle('Remove') then begin
-    MsgBox('Removal stopped. Check the Cloak service and connected apps before retrying.',
+    MsgBox('Removal stopped. Check the CredLoop service and connected apps before retrying.',
       mbError, MB_OK);
     Abort;
   end;

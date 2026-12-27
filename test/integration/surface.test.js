@@ -126,7 +126,7 @@ test('cli: surface list dispatches through bin/cloak.js without booting the serv
   assert.equal(r.status, 0, r.stderr || r.stdout);
   assert.match(r.stdout, /Manifest:/);
   assert.match(r.stdout, /Seal:/);
-  assert.doesNotMatch(r.stdout, /Cloak service started/, 'the default service boot was not reached');
+  assert.doesNotMatch(r.stdout, /(?:Cloak|CredLoop) service started/, 'the default service boot was not reached');
 });
 
 // ---- service routes ----

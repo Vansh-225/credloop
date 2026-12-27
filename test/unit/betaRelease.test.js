@@ -72,9 +72,9 @@ test('release workflows can read drafts and only dispatch on verified commits', 
 
 test('npm 12 pack metadata identifies the exact approved archive', () => {
   const { archiveIntegrity } = require('../../scripts/beta-release');
-  const pack = { id: 'cloaksecret@' + version, integrity: 'sha512-test' };
-  assert.equal(archiveIntegrity({ cloaksecret: pack }, version), pack.integrity);
-  assert.throws(() => archiveIntegrity({ cloaksecret: pack }, '0.2.22-beta.1'));
+  const pack = { id: 'credloop@' + version, integrity: 'sha512-test' };
+  assert.equal(archiveIntegrity({ credloop: pack }, version), pack.integrity);
+  assert.throws(() => archiveIntegrity({ credloop: pack }, '0.2.22-beta.1'));
   assert.throws(() => archiveIntegrity({}, version));
 });
 
@@ -215,7 +215,10 @@ test('watch only wakes for the staged beta, tolerates outages and stops on timeo
 test('published MCP manifest identifies the npm CLI and starts the stdio subcommand', () => {
   const pkg = require('../../package.json');
   const manifest = require('../../src/mcp/server.json');
-  assert.equal(pkg.mcpName, 'io.github.kentnguyen02/cloaksecret');
+  assert.equal(pkg.name, 'credloop');
+  assert.equal(pkg.bin.credloop, pkg.bin.cloak);
+  assert.equal(manifest.title, 'CredLoop');
+  assert.equal(pkg.mcpName, 'io.github.kentnguyen02/credloop');
   assert.equal(manifest.name, pkg.mcpName);
   assert.equal(manifest.repository.url + '.git', pkg.repository.url.slice(4));
   assert.equal(manifest.websiteUrl, pkg.homepage);
@@ -250,4 +253,22 @@ test('MCP registration follows the published release and uses an isolated GitHub
   assert.match(job, /sha256sum -c/);
   assert.match(job, /login github-oidc/);
   assert.match(job, /publish --skip-existing/);
+});
+
+test('first CredLoop promotion only replaces the npm staging placeholder after approval', async () => {
+  const { syncLatest, archiveIntegrity } = require('../../scripts/beta-release');
+  const tags = { beta: version, latest: '0.0.0-stage' };
+  const live = { name: 'credloop', 'dist-tags': tags, versions: {
+    '0.0.0-stage': {}, [version]: { dist: { integrity: 'sha512-test' } },
+  } };
+  const add = v => { tags.latest = v; };
+  const run = () => syncLatest(version, 'sha512-test', async () => live, add);
+  live.name = 'cloaksecret';
+  await assert.rejects(run());
+  live.name = 'credloop';
+  await assert.rejects(syncLatest(version, 'bad', async () => live, add));
+  assert.equal(tags.latest, '0.0.0-stage');
+  await run();
+  assert.equal(tags.latest, version);
+  assert.throws(() => archiveIntegrity({ cloaksecret: { id: 'cloaksecret@' + version, integrity: 'sha512-test' } }, version));
 });

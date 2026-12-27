@@ -1,9 +1,9 @@
 {
-  "name": "cloaksecret",
-  "mcpName": "io.github.kentnguyen02/cloaksecret",
-  "version": "0.2.28-beta.1",
+  "name": "credloop",
+  "mcpName": "io.github.kentnguyen02/credloop",
+  "version": "0.2.29-beta.1",
   "private": false,
-  "description": "Cloak - inline secret-protection layer for AI agents. Clipboard Shield, isolated vault, policy proxy, MCP server. Paste-time key protection on Windows.",
+  "description": "CredLoop - inline secret-protection layer for AI agents. Clipboard Shield, isolated vault, policy proxy, MCP server. Paste-time key protection on Windows.",
   "keywords": [
     "secrets-management",
     "api-key-management",
@@ -26,19 +26,20 @@
     "url": "https://github.com/kentnguyen02"
   },
   "bugs": {
-    "url": "https://github.com/kentnguyen02/cloaksecret/issues",
+    "url": "https://github.com/kentnguyen02/credloop/issues",
     "email": "santhraki0902+cloaksecret@gmail.com"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kentnguyen02/cloaksecret.git"
+    "url": "git+https://github.com/kentnguyen02/credloop.git"
   },
-  "homepage": "https://cloakkey.pages.dev/",
+  "homepage": "https://credloop.pages.dev/",
   "engines": {
     "node": ">=22"
   },
   "bin": {
-    "cloak": "bin/cloak.js"
+    "cloak": "bin/cloak.js",
+    "credloop": "bin/cloak.js"
   },
   "files": [
     "bin/",

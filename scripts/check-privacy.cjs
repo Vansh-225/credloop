@@ -140,7 +140,7 @@ function range(base, tip) {
   }
 }
 function push(remote, url) {
-  if (remote !== 'origin' || !/^(?:https:\/\/github\.com\/|git@github\.com:)kentnguyen02\/cloaksecret(?:\.git)?$/i.test(url)) throw Error('unexpected destination');
+  if (remote !== 'origin' || !/^(?:https:\/\/github\.com\/|git@github\.com:)kentnguyen02\/credloop(?:\.git)?$/i.test(url)) throw Error('unexpected destination');
   const lines = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/).filter(Boolean);
   for (const line of lines) {
     const [, tip, ref, old] = line.split(' ');

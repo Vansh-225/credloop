@@ -3,7 +3,7 @@
 This is a development build. No release has a published security support window yet.
 Review the [security model](README.md#security-model-in-one-paragraph) and [data handling](PRIVACY.md).
 
-For security vulnerabilities, use the [private vulnerability report](https://github.com/kentnguyen02/cloaksecret/security/advisories/new).
+For security vulnerabilities, use the [private vulnerability report](https://github.com/kentnguyen02/credloop/security/advisories/new).
 For ordinary bugs or feature requests, use GitHub Issues without posting secrets. If private
 reporting is unavailable, request a private contact without posting technical details.
 

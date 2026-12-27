@@ -111,7 +111,7 @@ async function main() {
 
   if (sub === 'help' || isFlagPresent(argv, '--help')) {
     console.log([
-      'CredLoop CLI — usage: node bin/cloak.js [subcommand] [flags]',
+      'CredLoop CLI — usage: credloop [subcommand] [flags] (alias: cloak)',
       '',
       'Subcommands:',
       '  (none)            start the composer + proxy service (production mode)',
@@ -462,9 +462,9 @@ async function main() {
     }
     throw e;
   }
-  console.log(`Cloak service started (${svc.ctx.demo ? 'demo' : 'production'} mode, vault: ${process.env.CLOAK_VAULT_MODE || 'inline'}).`);
+  console.log(`CredLoop service started (${svc.ctx.demo ? 'demo' : 'production'} mode, vault: ${process.env.CLOAK_VAULT_MODE || 'inline'}).`);
   if (demo) console.log(`  Demo data dir: ${dataDir} (separate from the real vault; --data-dir overrides it)`);
-  console.log(`  Composer:   http://127.0.0.1:${svc.port}/  (or double-click the "Cloak" desktop icon)`);
+  console.log(`  Composer:   http://127.0.0.1:${svc.port}/  (or double-click the "CredLoop" desktop icon)`);
   console.log(`  Admin link: http://127.0.0.1:${svc.port}/?token=${svc.adminToken}`);
   console.log(`              (keep the Admin link private: it is full control of CredLoop)`);
   console.log(`  Proxy base: ${svc.proxyBaseUrl}`);

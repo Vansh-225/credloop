@@ -1,11 +1,11 @@
 ---
 name: cloak
-description: "How to recognize and correctly use CredLoop references (CLOAK_REF_* or CREDLOOP-*) in this environment, how to classify unknown keys as public vs secret, and how to route authenticated calls through the local Cloak proxy without ever seeing the underlying secrets. Use whenever the user shares API keys, asks you to set up integrations, or you encounter a CLOAK_REF_* string or a key-shaped token."
+description: "How to recognize and correctly use CredLoop references (CLOAK_REF_* or CREDLOOP-*) in this environment, how to classify unknown keys as public vs secret, and how to route authenticated calls through the local CredLoop proxy without ever seeing the underlying secrets. Use whenever the user shares API keys, asks you to set up integrations, or you encounter a CLOAK_REF_* string or a key-shaped token."
 ---
 
-# Cloak references
+# CredLoop references
 
-You are working on a machine protected by Cloak. The user's secrets are stored in a local
+You are working on a machine protected by CredLoop. The user's secrets are stored in a local
 vault you are not meant to read. What you receive instead are **references**.
 
 ## Reference anatomy
@@ -13,7 +13,7 @@ vault you are not meant to read. What you receive instead are **references**.
 ```
 CLOAK_REF_<PROVIDER>_<32 hex>
 CREDLOOP-<PROVIDER>_<32 hex>
-example: CLOAK_REF_OPENAI_3e5631435bb1c1e6beaa215ba86f56b8
+example: CREDLOOP-OPENAI_3e5631435bb1c1e6beaa215ba86f56b8
 ```
 
 A reference carries 128 bits of CSPRNG entropy and is non-reversible. Nothing in the string
@@ -61,13 +61,13 @@ configs, prompts, and chat, and it is not a credential for any vendor.
    servers at `/proxy/mcp`. The built-in providers (`openai`, `anthropic`, `google`) allow
    the `/v1/` prefix, Google also `/v1beta/`; a credential bound at cloak time to the
    owner's own vendor URL allows that bound path and its subpaths.
-2. Cloak substitutes the real key at the destination in the vendor's own header style
+2. CredLoop substitutes the real key at the destination in the vendor's own header style
    (`x-api-key`, `x-goog-api-key`, or `Authorization: Bearer`). Never point a client at the
    vendor's real URL while it holds a `CLOAK_REF_`; the vendor answers 401.
 
 `cloak run` sets `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `OPENAI_API_BASE`, and
 `GOOGLE_GEMINI_BASE_URL` to the `/llm/<vendor>` routes. On that lane you keep using your own
-vendor key, and Cloak scrubs the model traffic before the vendor sees it. Never overwrite
+vendor key, and CredLoop scrubs the model traffic before the vendor sees it. Never overwrite
 the four variables with vendor URLs. `CLOAK_AUTOCLOAK` is `on` (default), `off`, or
 `strict`. Strict blocks a request that carries an uncloaked likely secret. `CLOAK_SESSION=1`
 marks an active session.
@@ -83,19 +83,19 @@ marks an active session.
 - Never fall back to asking the user to paste the raw key into the chat. That defeats the
   entire protection.
 
-## MCP tools (when the Cloak MCP server is registered)
+## MCP tools (when the CredLoop MCP server is registered)
 
 - `classify_reference` classifies a token and returns the class `ref`, `pub`, `svc`, `llm`,
   or `unknown`, with a safe call pattern.
 - `cloak_lookup_reference` returns a reference's provider, status, and exact proxy call.
   Metadata only.
 - `cloak_vault_status` reports credential counts and providers.
-- `cloak_install_consumer` installs only the apps and per-app references in a live Cloak-only
+- `cloak_install_consumer` installs only the apps and per-app references in a live CredLoop-only
   handoff. It never accepts a key value and returns status metadata, not config contents.
 - `cloak_verify_consumer` checks only the handoff's approved apps and returns reference,
   protocol, model, proxy URL, and verification status. It does not return consumer config values.
 
-## Using a Cloak-only handoff
+## Using a CredLoop-only handoff
 
 A pasted handoff is a short-lived authorization, not just setup notes. It names the provider,
 protocol, model, proxy URL, handoff ID, approved apps, and a separate reference for each app.
@@ -104,7 +104,7 @@ protocol, model, proxy URL, handoff ID, approved apps, and a separate reference 
    substitute the general Vault reference for an app's reference.
 2. Call `cloak_install_consumer` with the exact `handoffId`, the approved app IDs, and a
    `references` map copied from the matching app rows. Never include a raw key, secret, or
-   config value. The Cloak service performs the write through its existing installer.
+   config value. The CredLoop service performs the write through its existing installer.
 3. Call `cloak_verify_consumer` with the same handoff ID and app IDs. Report each app's
    returned reference, protocol, model, proxy URL, and verification status. A config write
    alone is not proof of verification.

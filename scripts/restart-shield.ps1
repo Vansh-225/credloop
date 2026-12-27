@@ -8,7 +8,7 @@ param(
   [int]$TimeoutSeconds = 45
 )
 
-# Restarts the Cloak Shield on the latest code and reports the truth about it.
+# Restarts the CredLoop Shield on the latest code and reports the truth about it.
 #
 # Stop order matters: the tray helper goes FIRST. When its controller disappears, the
 # helper pops a red "your clipboard is NOT being protected" balloon - correct for a crash,
@@ -53,7 +53,8 @@ $runtimeDir = Get-CloakRuntimeDir
 # the updater dir and can no longer read its own location as "the repo".
 $repoRoot = if ($Repo) { $Repo } else { Split-Path -Parent $PSScriptRoot }
 
-$SHORTCUT_NAME = 'Cloak.lnk'
+$SHORTCUT_NAME = 'CredLoop.lnk'
+$PREVIOUS_SHORTCUT_NAME = 'Cloak.lnk'
 $LEGACY_SHORTCUT_NAME = 'Cloak Shield.lnk'
 $DASHBOARD_URL = 'http://127.0.0.1:8787/'
 $DEPLOY_STAMP = Join-Path $runtimeDir 'deploy-stamp.json'
@@ -185,9 +186,9 @@ function Get-UpdateVerdict([string]$logPath) {
   } catch { return $null }
   if ($last -match '^UPDATE-OK') { return 'ok' }
   $known = @{
-    'no staged update payload' = 'the updater could not be staged on this machine - click Cloak update again'
-    'staged payload hash mismatch' = 'a staged file did not verify, so it was not run - click Cloak update again'
-    'does not match its pin' = 'a staged file did not verify, so it was not run - click Cloak update again'
+    'no staged update payload' = 'the updater could not be staged on this machine - click CredLoop update again'
+    'staged payload hash mismatch' = 'a staged file did not verify, so it was not run - click CredLoop update again'
+    'does not match its pin' = 'a staged file did not verify, so it was not run - click CredLoop update again'
     'did not come back' = 'the service did not answer after the restart'
     'freshness check FAILED' = 'the installed files did not match the build'
     'copy verification FAILED' = 'the files could not be copied completely'
@@ -204,7 +205,7 @@ function Show-Notice([string]$text, [string]$kind = 'info', [int]$milliseconds =
     if ($kind -eq 'error') { $icon.Icon = [System.Drawing.SystemIcons]::Error }
     else { $icon.Icon = [System.Drawing.SystemIcons]::Information }
     $icon.Visible = $true
-    $icon.BalloonTipTitle = 'Cloak Shield'
+    $icon.BalloonTipTitle = 'CredLoop Shield'
     $icon.BalloonTipText = $text
     $icon.ShowBalloonTip($milliseconds)
     Start-Sleep -Milliseconds ($milliseconds + 300)
@@ -236,12 +237,12 @@ function Install-Shortcut {
   $shell = New-Object -ComObject WScript.Shell
   $shortcut = $shell.CreateShortcut($link)
   if ((Test-Path -LiteralPath $link) -and -not (Test-CloakShortcut $shortcut)) {
-    throw 'A different desktop shortcut already uses the name Cloak.'
+    throw 'A different desktop shortcut already uses the name CredLoop.'
   }
   $shortcut.TargetPath = $exe
   $shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -OpenDashboard"
   $shortcut.WorkingDirectory = (Split-Path -Parent $script)
-  $shortcut.Description = 'Restart the Cloak Shield and open the dashboard'
+  $shortcut.Description = 'Restart the CredLoop Shield and open the dashboard'
   $shortcut.WindowStyle = 1
   $brandIco = Join-Path (Split-Path -Parent (Split-Path -Parent $script)) 'assets\cloak-shield.ico'
   if (Test-Path -LiteralPath $brandIco) {
@@ -251,6 +252,7 @@ function Install-Shortcut {
     $shortcut.IconLocation = "$exe,0"
   }
   $shortcut.Save()
+  $null = Remove-CloakShortcut $shell (Get-ShortcutPath $PREVIOUS_SHORTCUT_NAME)
   $null = Remove-CloakShortcut $shell (Get-ShortcutPath $LEGACY_SHORTCUT_NAME)
   return $link
 }
@@ -258,6 +260,7 @@ function Install-Shortcut {
 function Remove-Shortcut {
   $shell = New-Object -ComObject WScript.Shell
   Remove-CloakShortcut $shell (Get-ShortcutPath)
+  Remove-CloakShortcut $shell (Get-ShortcutPath $PREVIOUS_SHORTCUT_NAME)
   Remove-CloakShortcut $shell (Get-ShortcutPath $LEGACY_SHORTCUT_NAME)
 }
 
@@ -307,7 +310,7 @@ function Get-RepoCommit([string]$repo) {
 function Show-DeployDrift {
   if (Test-Path -LiteralPath $REPO_MARKER) {
     Write-Host 'WARNING: the SYSTEM service is running from the user-writable REPO (CloakRuntime\RUNNING-FROM-REPO.txt exists) - the isolation wall is DEGRADED. Repair with scripts\install-app-code.ps1 (admin), then delete the marker.' -ForegroundColor Yellow
-    Show-Notice 'Cloak is running from the repo - isolation degraded. Run the app-code installer.' -kind 'error'
+    Show-Notice 'CredLoop is running from the repo - isolation degraded. Run the app-code installer.' -kind 'error'
   }
   if (-not (Test-Path -LiteralPath $DEPLOY_STAMP)) {
     Write-Host 'deploy stamp not found - run the installer once (scripts\install-app-code.ps1, admin) to stage a service build.'
@@ -317,9 +320,9 @@ function Show-DeployDrift {
   try { $deployedCommit = ((Get-Content -Raw -LiteralPath $DEPLOY_STAMP) | ConvertFrom-Json).commit } catch { }
   $repoCommit = Get-RepoCommit $repoRoot
   if ($repoCommit -and $deployedCommit -and $repoCommit -ne $deployedCommit) {
-    # no "NEW BUILD STAGED" balloon. The tray's "Cloak update" item
+    # no "NEW BUILD STAGED" balloon. The tray's "CredLoop update" item
     # is the one place for update discovery + action; keep only the console line for scripts.
-    Write-Host "Newer build staged (repo $repoCommit, deployed $deployedCommit). It ships through the tray's Cloak update item."
+    Write-Host "Newer build staged (repo $repoCommit, deployed $deployedCommit). It ships through the tray's CredLoop update item."
   }
 }
 
@@ -350,10 +353,10 @@ function Invoke-ServiceUpdate {
     $selfPin = $null
     try { $selfPin = Get-Content -Raw -LiteralPath $UPDATE_PIN | ConvertFrom-Json } catch { }
     if (-not $selfPin -or $selfPin.runnerSha256 -ne $selfHash) {
-      $why = "REFUSED: the locked update runner at $PSCommandPath does not match its recorded hash - it was not executed. Click Cloak update again to re-stage it."
+      $why = "REFUSED: the locked update runner at $PSCommandPath does not match its recorded hash - it was not executed. Click CredLoop update again to re-stage it."
       $why | Set-Content -LiteralPath $updateLog
       Write-Host $why -ForegroundColor Red
-      Show-Notice 'Cloak update REFUSED - the locked update runner does not match its pin.' -kind 'error'
+      Show-Notice 'CredLoop update REFUSED - the locked update runner does not match its pin.' -kind 'error'
       exit 1
     }
     # Backtick-escape every $ below: this here-string expands in the PARENT, so an unescaped
@@ -436,7 +439,7 @@ try {
   # Keep the previous run's trail: a failed pill install used to leave nothing behind once the
   # next click ran. Rotate at 256 KB so the file cannot grow without bound.
   if ((Test-Path -LiteralPath `$log) -and (Get-Item -LiteralPath `$log).Length -gt 262144) { Move-Item -LiteralPath `$log -Destination (Join-Path (Split-Path -Parent `$log) 'update-retry.log.1') -Force }
-  "=== Cloak update `$((Get-Date).ToString('o')) ===" | Add-Content -LiteralPath `$log
+  "=== CredLoop update `$((Get-Date).ToString('o')) ===" | Add-Content -LiteralPath `$log
   "STEP verify-payload after `$(`$sw.Elapsed.TotalSeconds.ToString('0.0'))s `$(Get-Date -Format o)" | Add-Content -LiteralPath `$log
   # Audit 2026-11-22: never execute repo code elevated. Only the admin-locked staged copy
   # runs, and only when its SHA-256 matches the admin-owned pin record written by the
@@ -445,16 +448,16 @@ try {
   `$staged = '$UPDATE_PAYLOAD'
   `$pinFile = '$UPDATE_PIN'
   if (-not (Test-Path -LiteralPath `$staged)) {
-    throw "REFUSED: no staged update payload at `$staged - the update step never runs repo code. Click Cloak update again: the launcher stages it first."
+    throw "REFUSED: no staged update payload at `$staged - the update step never runs repo code. Click CredLoop update again: the launcher stages it first."
   }
   `$pin = `$null
   try { `$pin = Get-Content -Raw -LiteralPath `$pinFile | ConvertFrom-Json } catch { }
   `$stagedHash = (Get-FileHash -LiteralPath `$staged -Algorithm SHA256).Hash
   if (-not `$pin -or `$pin.sha256 -ne `$stagedHash) {
-    throw "REFUSED: staged payload hash mismatch at `$staged - the payload no longer matches its recorded hash, so it was not executed. Click Cloak update again to re-stage it."
+    throw "REFUSED: staged payload hash mismatch at `$staged - the payload no longer matches its recorded hash, so it was not executed. Click CredLoop update again to re-stage it."
   }
   Save-PreviousBuild | Out-Null
-  if (-not (Test-Path -LiteralPath `$appDirPath)) { throw 'No previous app to update. Install Cloak first.' }
+  if (-not (Test-Path -LiteralPath `$appDirPath)) { throw 'No previous app to update. Install CredLoop first.' }
   "STEP install after `$(`$sw.Elapsed.TotalSeconds.ToString('0.0'))s `$(Get-Date -Format o)" | Add-Content -LiteralPath `$log
   `$installLanded = `$true
   & `$staged -Repo '$repoRoot' -AppDir '$appDir' -Force *>&1 | ForEach-Object { `$_ | Out-String -Width 220 } | Add-Content -LiteralPath `$log
@@ -529,7 +532,7 @@ try {
     }
     if ($proc.ExitCode -ne 0) {
       Write-Host "The service update FAILED (elevated exit code $($proc.ExitCode)) - the service keeps running the previous build. Check the elevated window output." -ForegroundColor Red
-      Show-Notice "Cloak update FAILED or REFUSED - the reason is in $updateLog." -kind 'error'
+      Show-Notice "CredLoop update FAILED or REFUSED - the reason is in $updateLog." -kind 'error'
       exit 1
     }
     if (Test-ServiceUp $DASHBOARD_URL) { Write-Host 'Service updated and healthy.' }
@@ -664,7 +667,7 @@ WScript.Quit CInt(code)
   }
   if ($proc.ExitCode -ne 0) {
     $verdict = Get-UpdateVerdict $updateLog
-    $said = if ($verdict -and $verdict -ne 'ok') { "Cloak update did not install: $verdict." } else { 'Cloak could not confirm the update. Check whether the permission prompt was cancelled.' }
+    $said = if ($verdict -and $verdict -ne 'ok') { "CredLoop update did not install: $verdict." } else { 'CredLoop could not confirm the update. Check whether the permission prompt was cancelled.' }
     Write-Host $said -ForegroundColor Red
     Show-Notice $said -kind 'error' -milliseconds 6000
     return $false
@@ -682,7 +685,7 @@ WScript.Quit CInt(code)
     } catch { }
   }
   if (-not $verified) {
-    $said = 'Cloak could not verify that the running service and deployed build match the repository. Check the update log before retrying.'
+    $said = 'CredLoop could not verify that the running service and deployed build match the repository. Check the update log before retrying.'
     Write-Host $said -ForegroundColor Red
     Show-Notice $said -kind 'error' -milliseconds 6000
     return $false
@@ -762,9 +765,9 @@ finally {
 }
 
 if ($errorMessage) {
-  Write-Host "Cloak Shield did NOT come back: $errorMessage" -ForegroundColor Red
+  Write-Host "CredLoop Shield did NOT come back: $errorMessage" -ForegroundColor Red
   Write-Host "Check the log: $logFile"
-  Show-Notice "Cloak Shield did NOT come back. See the log: shield.log" -kind 'error'
+  Show-Notice "CredLoop Shield did NOT come back. See the log: shield.log" -kind 'error'
   # Keep the window open so the failure stays readable - only when there IS a console.
   if ([Environment]::UserInteractive) { Read-Host 'Press Enter to close' }
   exit 1
@@ -814,11 +817,11 @@ if ($OpenDashboard) {
   }
 }
 
-$summary = "Cloak Shield restarted (pid $($up.ControllerPid)) on $label."
+$summary = "CredLoop Shield restarted (pid $($up.ControllerPid)) on $label."
 if ($serviceNote) { $summary += " $serviceNote" }
 $summary += $dashboardNote
 Write-Host $summary
-$balloon = "Cloak Shield restarted - protecting your clipboard ($label)."
+$balloon = "CredLoop Shield restarted - protecting your clipboard ($label)."
 if ($serviceNote) { $balloon += " $serviceNote" }
 Show-Notice $balloon
 exit 0

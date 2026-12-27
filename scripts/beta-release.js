@@ -53,7 +53,9 @@ async function syncLatest(version, integrity, read, add, parent, wait) {
   assert.ok(approved(version, live, integrity), 'Beta is not public or has changed');
   const latest = live['dist-tags'].latest;
   if (latest === version) return;
-  if (latest) {
+  const placeholder = latest === '0.0.0-stage' && live.name === 'credloop' &&
+    Object.hasOwn(live.versions, latest) && Object.keys(live.versions).every(v => v === latest || v === version);
+  if (latest && !placeholder) {
     assert.match(latest, beta, 'Refusing to replace a non-beta latest');
     if (!snapshot(version, parent) || latest !== '0.2.24-beta.1') releaseVersion(latest, version);
   }
@@ -93,9 +95,11 @@ function api(path, ...args) {
 }
 
 async function registry(signal) {
-  const response = await fetch('https://registry.npmjs.org/cloaksecret', { signal });
+  const response = await fetch('https://registry.npmjs.org/credloop', { signal });
   assert.ok(response.ok, 'Cannot read npm registry');
-  return response.json();
+  const data = await response.json();
+  assert.equal(data.name, 'credloop', 'Unexpected npm package');
+  return data;
 }
 
 function output(key, value) {
@@ -103,8 +107,8 @@ function output(key, value) {
 }
 
 function archiveIntegrity(metadata, version) {
-  const pack = metadata.cloaksecret;
-  assert.equal(pack?.id, 'cloaksecret@' + version);
+  const pack = metadata.credloop;
+  assert.equal(pack?.id, 'credloop@' + version);
   assert.ok(pack.integrity);
   return pack.integrity;
 }
@@ -195,7 +199,7 @@ async function main(mode) {
 
   assert.match(version, beta);
   const release = releases.find(r => r.tag_name === (mode === 'draft' ? tag : process.env.RELEASE_TAG));
-  const exe = 'Cloak-Setup-x64.exe';
+  const exe = 'CredLoop-Setup-x64.exe';
   if (mode === 'draft') {
     if (api('git/ref/heads/main').object.sha !== sha) return;
     verifiedCommit(api('commits/' + sha).commit);
@@ -210,7 +214,7 @@ async function main(mode) {
     }
     const file = 'dist/windows-preview/' + exe;
     gh('release', 'create', tag, '--verify-tag', '--target', sha, '--draft', '--prerelease',
-      '--title', 'Cloak ' + tag, '--generate-notes', '--notes', 'Unsigned Windows x64 preview.',
+      '--title', 'CredLoop ' + tag, '--generate-notes', '--notes', 'Unsigned Windows x64 preview.',
       file, file + '.sha256');
     output('created', 'true');
     return;
@@ -230,7 +234,7 @@ async function main(mode) {
   const integrity = archiveIntegrity(metadata, approvedVersion);
   if (mode === 'promote') {
     await syncLatest(approvedVersion, integrity, registry, value => {
-      execFileSync('npm', ['dist-tag', 'add', 'cloaksecret@' + value, 'latest'], { stdio: 'inherit' });
+      execFileSync('npm', ['dist-tag', 'add', 'credloop@' + value, 'latest'], { stdio: 'inherit' });
     }, parents(target), require('node:timers/promises').setTimeout);
     return;
   }

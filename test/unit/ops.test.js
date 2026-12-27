@@ -49,7 +49,7 @@ test('bump: CLI updates both files and nothing else', () => {
     assert.equal(pkg.version, to);
     assert.equal(lock.version, to);
     assert.equal(lock.packages[''].version, to);
-    assert.equal(pkg.name, 'cloaksecret');
+    assert.equal(pkg.name, 'credloop');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

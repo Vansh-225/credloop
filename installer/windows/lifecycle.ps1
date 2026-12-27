@@ -50,7 +50,7 @@ function Wait-Health([bool]$Expected) {
     }
     Start-Sleep -Milliseconds 500
   }
-  throw 'Cloak service did not reach the expected state.'
+  throw 'CredLoop service did not reach the expected state.'
 }
 
 function Assert-Owner {
@@ -58,14 +58,14 @@ function Assert-Owner {
   $mode = Read-Mode
   if (!$installed -or $installed.OwnerSid -ne $sid -or
       $mode.mode -ne 'isolated' -or $mode.serviceUrl -ne $url -or $mode.vaultDir -ne $vault) {
-    throw 'Run maintenance from the original Cloak Windows account.'
+    throw 'Run maintenance from the original CredLoop Windows account.'
   }
 }
 
 function Invoke-DesktopShortcut([ValidateSet('-InstallShortcut', '-RemoveShortcut')][string]$Mode) {
   $script = Join-Path $payload 'scripts\restart-shield.ps1'
   & (Join-Path $PSHOME 'powershell.exe') -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script $Mode
-  if ($LASTEXITCODE -ne 0) { throw "Cloak desktop shortcut action failed ($Mode)." }
+  if ($LASTEXITCODE -ne 0) { throw "CredLoop desktop shortcut action failed ($Mode)." }
 }
 
 function Install-DesktopShortcut {
@@ -239,20 +239,20 @@ try {
   $shells = @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe' AND SessionId=$session")
   $interactiveOwners = @($shells | ForEach-Object { (Invoke-CimMethod -InputObject $_ -MethodName GetOwnerSid).Sid })
   if ($interactiveOwners -notcontains $sid) {
-    throw 'Start Cloak Setup from the desktop of the Windows account that will use Cloak.'
+    throw 'Start CredLoop Setup from the desktop of the Windows account that will use CredLoop.'
   }
   if ($Action -eq 'Install') {
     $node = & (Join-Path $PSScriptRoot 'check-node.ps1')
     if (Test-Path -LiteralPath $marker) {
       if ((Get-ItemProperty -LiteralPath $marker).RestoreCompleted -eq 1) {
-        throw 'Finish removing the previous Cloak installation before installing again.'
+        throw 'Finish removing the previous CredLoop installation before installing again.'
       }
       Update-Cloak
     }
     else {
       if ((Read-Mode) -or (Get-ScheduledTask -TaskName 'CloakService','CloakShield' -ErrorAction SilentlyContinue) -or
           (Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyContinue)) {
-        throw 'Existing Cloak setup or port conflict. Review it before installing.'
+        throw 'Existing CredLoop setup or port conflict. Review it before installing.'
       }
       if (Test-Path -LiteralPath $vault) {
         $ownerFile = Join-Path $vault 'ownerProfile.json'
@@ -269,7 +269,7 @@ try {
     }
   } else {
     $installed = Get-ItemProperty -LiteralPath $marker
-    if ($installed.OwnerSid -ne $sid) { throw 'Run removal from the original Cloak Windows account.' }
+    if ($installed.OwnerSid -ne $sid) { throw 'Run removal from the original CredLoop Windows account.' }
     if ($installed.RestoreCompleted -ne 1) {
       Assert-Owner
       Wait-Health $true
