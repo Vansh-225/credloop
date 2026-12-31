@@ -130,6 +130,16 @@ The server reads newline-delimited JSON-RPC on stdin and writes responses to std
 It implements MCP directly in [JavaScript](https://github.com/kentnguyen02/credloop/blob/main/src/mcp/server.js).
 Clients can initialize and list the five tools without a Vault token.
 
+## Help shape CredLoop
+
+Which AI tool did you try to connect? Tell us the app version and the step where you got stuck. A [request under App support](https://github.com/kentnguyen02/credloop/issues/new/choose) with a public documentation link is enough to get started. Keep credentials and private files out of the report.
+
+- **New to the project?** Pick a [good first issue](https://github.com/kentnguyen02/credloop/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or improve a setup guide.
+- **Know an agent well?** [Share a synthetic configuration or add an integration](.github/adding-an-agent.md).
+- **Interested in testing or accessibility?** See [where help is needed](ROADMAP.md#where-help-is-needed) and the [contributing guide][contributing].
+
+Thanks to everyone who reports a confusing step, tests a new agent version, contributes code or supports maintenance through [GitHub Sponsors](https://github.com/sponsors/kentnguyen02).
+
 ## Development setup
 
 From a source checkout, use `npm run demo` for the mock provider and model. The npm package does not include those test doubles.

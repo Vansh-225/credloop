@@ -47,4 +47,17 @@ Search would be off by default and run only on request. Queries would exclude AP
 - **Provider Intelligence**. Check release notes for API changes, model retirements, and migration deadlines that could affect a connection.
 - **Agent Compatibility**. Find an agent’s official configuration guide and check whether it supports a custom endpoint and the authentication method a provider requires.
 
+## Where help is needed
+
+| Area | A useful contribution |
+| --- | --- |
+| Agent compatibility | Document one app version and OS. Separate detection, configuration reading, protection, verified requests and recovery. Mark untested steps explicitly. |
+| Provider setup | Link an official guide that explains a provider’s base URL, authentication format and protocol. Distinguish a base URL from a full request URL. |
+| Testing and recovery | Build a temporary example with two apps sharing one test credential. Check that restoring one leaves the other untouched. |
+| Accessibility | Check whether keyboard users can reach a discovery result, inspect it and return to the same control. |
+| Documentation | Turn a confusing setup step into a short example with an expected result. |
+| Cross-platform research | Document differences in public configuration paths and formats. Include the OS and version so we can distinguish research from tested support. |
+
+See [open tasks](https://github.com/kentnguyen02/credloop/issues) or [start a discussion](https://github.com/kentnguyen02/credloop/discussions) before taking on a larger change.
+
 There are no announced dates for these plans.
